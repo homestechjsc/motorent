@@ -1115,7 +1115,13 @@ function renderBookingCards() {
             actionBtn = `<button type="button" onclick="dispatchCarToCustomer('${id}')" class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-sm active:scale-95 transition">Giao xe</button>`;
         } else if (st === 'active') {
             badge = '<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">Đang chạy</span>';
-            actionBtn = `<button type="button" onclick="openReturnModal('${id}')" class="bg-slate-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-sm active:scale-95 transition">Nhận xe</button>`;
+            actionBtn = `
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openChangeCarModal('${id}')" class="w-9 h-9 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl flex items-center justify-center text-xs shadow-sm transition active:scale-95" title="Đổi xe giữa chừng / Sự cố">
+                        <i class="fa-solid fa-right-left"></i>
+                    </button>
+                    <button type="button" onclick="openReturnModal('${id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">Nhận xe</button>
+                </div>`;
         }
 
         if (container) {
@@ -1172,32 +1178,235 @@ window.editBookingData = function(bookingId) {
     document.getElementById('edit-book-start-date').value = bk.start_date || '';
     document.getElementById('edit-book-end-date').value = bk.end_date || '';
 
+    const currentLabel = document.getElementById('edit-car-current-label');
+    const hiddenCarId = document.getElementById('edit-book-selected-car-id');
+    const dropdownContainer = document.getElementById('edit-car-dropdown-container');
+    const filterInput = document.getElementById('edit-car-filter-input');
+
+    if (hiddenCarId) hiddenCarId.value = bk.car_id || '';
+    
+    // Mặc định ẩn bảng danh sách khi vừa mở modal
+    if (dropdownContainer) dropdownContainer.classList.add('hidden');
+    if (filterInput) filterInput.value = '';
+
+    // Hiển thị tên xe hiện tại lên hộp giao diện trực quan
+    const currentCar = localCarsData[bk.car_id];
+    if (currentLabel) {
+        currentLabel.innerText = `${bk.car_id} - ${currentCar ? (currentCar.name || '') : ''} (Xe hiện tại)`;
+    }
+
+    renderCarSelectOptions(bk.car_id);
     document.getElementById('edit-booking-modal')?.classList.remove('hidden');
 };
 
+// Hàm bật/tắt ẩn hiện khung danh sách đổi xe
+window.toggleEditCarDropdown = function() {
+    const dropdownContainer = document.getElementById('edit-car-dropdown-container');
+    if (dropdownContainer) {
+        dropdownContainer.classList.toggle('hidden');
+        if (!dropdownContainer.classList.contains('hidden')) {
+            document.getElementById('edit-car-filter-input')?.focus();
+        }
+    }
+};
+
+// Hàm render danh sách xe vào thẻ <select>
+function renderCarSelectOptions(currentCarId, keyword = '') {
+    const selectBox = document.getElementById('edit-book-car-select');
+    const hiddenCarId = document.getElementById('edit-book-selected-car-id');
+    const currentLabel = document.getElementById('edit-car-current-label');
+    const dropdownContainer = document.getElementById('edit-car-dropdown-container');
+
+    if (!selectBox) return;
+    selectBox.innerHTML = '';
+    let matchedCount = 0;
+
+    Object.keys(localCarsData).forEach(carId => {
+        const car = localCarsData[carId];
+        const displayStr = `${carId} - ${car.name || ''} (${car.status === 'available' ? 'Sẵn sàng' : 'Đang thuê'})`;
+        
+        if (keyword === '' || carId.toLowerCase().includes(keyword) || (car.name || '').toLowerCase().includes(keyword)) {
+            matchedCount++;
+            const opt = document.createElement('option');
+            opt.value = carId;
+            opt.innerText = displayStr;
+            if (carId === hiddenCarId.value) {
+                opt.selected = true;
+            }
+            selectBox.appendChild(opt);
+        }
+    });
+
+    if (matchedCount === 0) {
+        const opt = document.createElement('option');
+        opt.value = "";
+        opt.innerText = "-- Không tìm thấy xe phù hợp --";
+        selectBox.appendChild(opt);
+    }
+
+    // Lắng nghe sự kiện chọn xe từ danh sách
+    selectBox.onchange = function() {
+        if (this.value) {
+            hiddenCarId.value = this.value;
+            const selectedCar = localCarsData[this.value];
+            if (currentLabel) {
+                currentLabel.innerText = `${this.value} - ${selectedCar ? (selectedCar.name || '') : ''}`;
+            }
+            // Ẩn bảng danh sách sau khi đã chọn xong
+            if (dropdownContainer) dropdownContainer.classList.add('hidden');
+        }
+    };
+}
+
+// Lắng nghe sự kiện gõ phím lọc nhanh biển số
+document.getElementById('edit-car-filter-input')?.addEventListener('input', function() {
+    const kw = this.value.toLowerCase().trim();
+    const hiddenCarId = document.getElementById('edit-book-selected-car-id')?.value;
+    renderCarSelectOptions(hiddenCarId, kw);
+});
+
+// Ẩn bảng danh sách khi click ra ngoài vùng chọn xe
+document.addEventListener('click', function(e) {
+    const displayBox = document.getElementById('edit-car-display-box');
+    const dropdownContainer = document.getElementById('edit-car-dropdown-container');
+    if (!displayBox || !dropdownContainer) return;
+
+    if (!displayBox.contains(e.target) && !dropdownContainer.contains(e.target)) {
+        dropdownContainer.classList.add('hidden');
+    }
+});
+// ==========================================
+// TÍNH NĂNG TÌM KIẾM & ĐỔI XE KHI SỬA ĐƠN
+// ==========================================
+window.showEditCarSuggestions = function() {
+    const editCarSearchInput = document.getElementById('edit-book-car-search');
+    const editCarDropdown = document.getElementById('edit-book-car-dropdown');
+    if (!editCarSearchInput || !editCarDropdown) return;
+
+    const keyword = editCarSearchInput.value.toLowerCase().trim();
+    const cleanKeyword = keyword.includes(' - ') ? '' : keyword;
+    
+    editCarDropdown.innerHTML = ''; 
+    let found = false;
+
+    if (typeof localCarsData === 'undefined' || Object.keys(localCarsData).length === 0) {
+        editCarDropdown.innerHTML = `<div class="p-2.5 text-slate-400 text-xs italic">Đang tải dữ liệu xe...</div>`;
+        editCarDropdown.classList.remove('hidden');
+        editCarDropdown.style.display = 'block';
+        return;
+    }
+
+    Object.keys(localCarsData).forEach(carId => {
+        const car = localCarsData[carId];
+        if (cleanKeyword === '' || carId.toLowerCase().includes(cleanKeyword) || (car.name || '').toLowerCase().includes(keyword)) {
+            found = true;
+            const item = document.createElement('div');
+            item.className = "p-2.5 hover:bg-emerald-50 cursor-pointer flex justify-between items-center text-xs border-b border-slate-100 bg-white";
+            item.innerHTML = `
+                <div>
+                    <b class="text-slate-900">${carId}</b> - <span class="text-slate-600">${car.name || ''}</span>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded font-bold ${car.status === 'available' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                    ${car.status === 'available' ? 'Sẵn sàng' : 'Đang thuê'}
+                </span>`;
+            
+            // Xử lý sự kiện click chọn xe và ẩn dropdown ngay lập tức
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                document.getElementById('edit-book-car-search').value = `${carId} - ${car.name || ''}`;
+                document.getElementById('edit-book-selected-car-id').value = carId;
+                
+                editCarDropdown.classList.add('hidden');
+                editCarDropdown.style.display = 'none';
+            });
+
+            editCarDropdown.appendChild(item);
+        }
+    });
+
+    if (found) {
+        editCarDropdown.classList.remove('hidden');
+        editCarDropdown.style.display = 'block';
+    } else {
+        editCarDropdown.innerHTML = `<div class="p-2.5 text-slate-400 text-xs italic">Không tìm thấy xe phù hợp</div>`;
+        editCarDropdown.classList.remove('hidden');
+        editCarDropdown.style.display = 'block';
+    }
+};
+
+// Gắn trực tiếp các sự kiện vào ô input sửa đơn
+const targetEditInput = document.getElementById('edit-book-car-search');
+if (targetEditInput) {
+    targetEditInput.addEventListener('input', window.showEditCarSuggestions);
+    targetEditInput.addEventListener('focus', window.showEditCarSuggestions);
+    targetEditInput.addEventListener('click', function(e) {
+        e.stopPropagation();
+        window.showEditCarSuggestions();
+    });
+}
+
+// Ẩn dropdown khi bấm ra ngoài vùng tìm kiếm và danh sách
+document.addEventListener('click', function(e) {
+    const editCarSearchInput = document.getElementById('edit-book-car-search');
+    const editCarDropdown = document.getElementById('edit-book-car-dropdown');
+    if (!editCarSearchInput || !editCarDropdown) return;
+
+    if (!editCarSearchInput.contains(e.target) && !editCarDropdown.contains(e.target)) {
+        editCarDropdown.classList.add('hidden');
+        editCarDropdown.style.display = 'none';
+    }
+});
+
 window.closeEditBookingModal = function() {
+    const editCarDropdown = document.getElementById('edit-book-car-dropdown');
+    if (editCarDropdown) {
+        editCarDropdown.classList.add('hidden');
+        editCarDropdown.style.display = 'none';
+    }
     document.getElementById('edit-booking-modal')?.classList.add('hidden');
 };
 
 document.getElementById('edit-booking-form')?.addEventListener('submit', function(e) {
     e.preventDefault();
     const id = document.getElementById('edit-booking-id').value;
+    const newCarId = document.getElementById('edit-book-selected-car-id').value;
+    
+    if (!id || !localBookingsData[id]) return;
+
+    const oldBooking = localBookingsData[id];
+    const oldCarId = oldBooking.car_id;
 
     const updates = {
         customer_name: document.getElementById('edit-book-customer-name').value.trim(),
+        car_id: newCarId,
         deposit_amount: getRawNumber(document.getElementById('edit-book-deposit').value),
         total_amount: getRawNumber(document.getElementById('edit-book-total').value),
         start_date: document.getElementById('edit-book-start-date').value,
         end_date: document.getElementById('edit-book-end-date').value
     };
 
-    update(ref(db, `/bookings/${id}`), updates).then(() => {
-        recordAuditLog("UPDATE", id, `Chỉnh sửa đơn thuê xe ${id}`);
-        alert("Cập nhật đơn xe thành công!");
+    // Nếu người dùng chọn đổi sang xe khác
+    if (oldCarId !== newCarId) {
+        // Trả xe cũ về trạng thái sẵn sàng (available)
+        if (localCarsData[oldCarId]) {
+            updates[`/cars/${oldCarId}/status`] = 'available';
+        }
+        // Đưa xe mới sang trạng thái đang thuê (rented)
+        if (localCarsData[newCarId]) {
+            updates[`/cars/${newCarId}/status`] = 'rented';
+        }
+    }
+
+    updates[`/bookings/${id}`] = { ...oldBooking, ...updates };
+
+    update(ref(db), updates).then(() => {
+        recordAuditLog("UPDATE", id, `Chỉnh sửa đơn thuê xe ${id} (Đổi xe từ ${oldCarId} sang ${newCarId})`);
+        alert("Cập nhật đơn xe và thay đổi xe thành công!");
         closeEditBookingModal();
+    }).catch(err => {
+        alert("Lỗi khi cập nhật đơn: " + err.message);
     });
 });
-
 window.deleteBookingData = function(bookingId, carId) {
     if (confirm(`Bạn có chắc chắn muốn hủy / xóa đơn đặt xe ${bookingId}?`)) {
         const updates = {};
@@ -2112,6 +2321,7 @@ document.addEventListener('input', function(e) {
         e.target.value = formatMoneyString(e.target.value);
     }
 });
+
 // ==========================================
 // TÍNH NĂNG KÉO XUỐNG ĐỂ LÀM MỚI (PULL-TO-REFRESH)
 // ==========================================
@@ -2140,6 +2350,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
 // Khởi tạo kiểm tra Auth
 setTimeout(() => {
     checkAuthSession();
@@ -2443,3 +2654,469 @@ window.closeDispatchModal = function() {
         document.getElementById('dispatch-modal')?.classList.add('hidden');
     }
 };
+
+// ==========================================
+// RÀNG BUỘC SỐ ĐIỆN THOẠI TẠO ĐƠN XE
+// ==========================================
+const bookPhoneInput = document.getElementById('book-customer-phone');
+if (bookPhoneInput) {
+    // Chỉ cho phép gõ số và tối đa 11 chữ số
+    bookPhoneInput.addEventListener('input', function(e) {
+        this.value = this.value.replace(/\D/g, '').slice(0, 11);
+    });
+
+    // Kiểm tra khi submit form tạo đơn
+    const bookingForm = document.getElementById('booking-form');
+    if (bookingForm) {
+        bookingForm.addEventListener('submit', function(e) {
+            const phoneVal = bookPhoneInput.value.trim();
+            if (phoneVal.length < 10) {
+                e.preventDefault();
+                alert('⚠️ Số điện thoại khách hàng phải có ít nhất 10 chữ số!');
+                bookPhoneInput.focus();
+                return false;
+            }
+        }, true);
+    }
+}
+// Hàm xóa ký lại chữ ký bàn giao xe
+window.clearDispatchSig = function() {
+    if (dispatchSigPadInstance) {
+        dispatchSigPadInstance.clear();
+    } else {
+        const canvas = document.getElementById('dispatch-sig-pad');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+};
+
+// ==========================================
+// XỬ LÝ LƯU CẬP NHẬT ĐƠN XE & ĐỔI XE
+// ==========================================
+const editBookingForm = document.getElementById('edit-booking-form');
+if (editBookingForm) {
+    editBookingForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const bookingId = document.getElementById('edit-booking-id').value;
+        const newCarId = document.getElementById('edit-book-selected-car-id').value;
+        
+        if (!bookingId || !localBookingsData[bookingId]) {
+            alert("Không tìm thấy thông tin hợp đồng cần cập nhật!");
+            return;
+        }
+
+        const oldBooking = localBookingsData[bookingId];
+        const oldCarId = oldBooking.car_id;
+
+        // Dữ liệu cập nhật mới
+        const updatedData = {
+            ...oldBooking,
+            customer_name: document.getElementById('edit-book-customer-name').value.trim(),
+            deposit_amount: getRawNumber(document.getElementById('edit-book-deposit').value),
+            total_amount: getRawNumber(document.getElementById('edit-book-total').value),
+            start_date: document.getElementById('edit-book-start-date').value,
+            end_date: document.getElementById('edit-book-end-date').value,
+            car_id: newCarId
+        };
+
+        const updates = {};
+        updates[`/bookings/${bookingId}`] = updatedData;
+
+        // Nếu có thay đổi xe, cập nhật lại trạng thái các xe liên quan trên Firebase
+        if (oldCarId !== newCarId) {
+            if (localCarsData[oldCarId]) {
+                updates[`/cars/${oldCarId}/status`] = 'available';
+            }
+            if (localCarsData[newCarId]) {
+                updates[`/cars/${newCarId}/status`] = 'rented';
+            }
+        }
+
+        // Lưu đơn xe lên Firebase
+        update(ref(db), updates).then(() => {
+            recordAuditLog("UPDATE", bookingId, `Chỉnh sửa đơn thuê xe ${bookingId} (Xe: ${oldCarId} -> ${newCarId})`);
+            alert('Cập nhật đơn thuê xe thành công!');
+            
+            // Đóng modal sửa đơn
+            const editModal = document.getElementById('edit-booking-modal');
+            if (editModal) editModal.classList.add('hidden');
+        }).catch(err => {
+            console.error("Lỗi cập nhật đơn:", err);
+            alert('Có lỗi xảy ra khi lưu đơn: ' + err.message);
+        });
+    });
+}
+
+// ==========================================
+// TÍNH NĂNG ĐỔI XE GIỮA CHỪNG (DO SỰ CỐ / HƯ HỎNG)
+// ==========================================
+window.openChangeCarModal = function(bookingId) {
+    const bk = localBookingsData[bookingId];
+    if (!bk) return;
+
+    document.getElementById('change-booking-id').value = bookingId;
+    document.getElementById('change-car-hd-title').innerText = "Mã HĐ: " + bookingId;
+    document.getElementById('cc-view-cust').innerText = bk.customer_name || 'Khách lẻ';
+    document.getElementById('cc-view-oldcar').innerText = bk.car_id || '--';
+    
+    document.getElementById('cc-car-search').value = '';
+    document.getElementById('cc-selected-car-id').value = '';
+    document.getElementById('cc-reason').value = '';
+
+    document.getElementById('change-car-modal')?.classList.remove('hidden');
+};
+
+window.closeChangeCarModal = function() {
+    document.getElementById('change-car-modal')?.classList.add('hidden');
+};
+
+const ccSearchInput = document.getElementById('cc-car-search');
+const ccDropdown = document.getElementById('cc-car-dropdown');
+
+function showChangeCarSuggestions() {
+    if (!ccSearchInput || !ccDropdown) return;
+    const keyword = ccSearchInput.value.toLowerCase().trim();
+    ccDropdown.innerHTML = '';
+    let found = false;
+
+    Object.keys(localCarsData).forEach(carId => {
+        const car = localCarsData[carId];
+        if ((car.status || '').toLowerCase() === 'available') {
+            if (keyword === '' || carId.toLowerCase().includes(keyword) || (car.name || '').toLowerCase().includes(keyword)) {
+                found = true;
+                const item = document.createElement('div');
+                item.className = "p-2.5 hover:bg-emerald-50 cursor-pointer flex justify-between items-center text-xs border-b border-slate-100 bg-white";
+                item.innerHTML = `
+                    <div>
+                        <b class="text-slate-900">${carId}</b> - <span class="text-slate-600">${car.name || ''}</span>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-700">Sẵn sàng</span>`;
+                
+                item.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    document.getElementById('cc-car-search').value = `${carId} - ${car.name || ''}`;
+                    document.getElementById('cc-selected-car-id').value = carId;
+                    ccDropdown.classList.add('hidden');
+                    ccDropdown.style.display = 'none';
+                });
+                ccDropdown.appendChild(item);
+            }
+        }
+    });
+
+    if (found) {
+        ccDropdown.classList.remove('hidden');
+        ccDropdown.style.display = 'block';
+    } else {
+        ccDropdown.innerHTML = `<div class="p-2.5 text-slate-400 text-xs italic">Không tìm thấy xe sẵn sàng phù hợp</div>`;
+        ccDropdown.classList.remove('hidden');
+        ccDropdown.style.display = 'block';
+    }
+}
+
+if (ccSearchInput && ccDropdown) {
+    ccSearchInput.addEventListener('input', showChangeCarSuggestions);
+    ccSearchInput.addEventListener('focus', showChangeCarSuggestions);
+    ccSearchInput.addEventListener('click', function(e) {
+        e.stopPropagation();
+        showChangeCarSuggestions();
+    });
+}
+
+document.getElementById('change-car-form')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const bookingId = document.getElementById('change-booking-id').value;
+    const newCarId = document.getElementById('cc-selected-car-id').value;
+    const oldCarStatusAction = document.getElementById('cc-old-car-status').value;
+    const reason = document.getElementById('cc-reason').value.trim();
+
+    if (!bookingId || !localBookingsData[bookingId]) return;
+    if (!newCarId) {
+        alert("Vui lòng chọn xe thay thế mới từ danh sách!");
+        return;
+    }
+
+    const bk = localBookingsData[bookingId];
+    const oldCarId = bk.car_id;
+
+    if (oldCarId === newCarId) {
+        alert("Xe thay thế mới phải khác với xe cũ đang bị sự cố!");
+        return;
+    }
+
+    const updates = {};
+    updates[`/bookings/${bookingId}/car_id`] = newCarId;
+    updates[`/cars/${oldCarId}/status`] = oldCarStatusAction;
+    updates[`/cars/${newCarId}/status`] = 'rented';
+
+    update(ref(db), updates).then(() => {
+        recordAuditLog("UPDATE", bookingId, `Đổi xe giữa chừng cho HĐ ${bookingId}. Đổi từ xe ${oldCarId} sang xe mới ${newCarId}. Lý do: ${reason}`);
+        
+        const tgMsg = `🔄 <b>ĐỔI XE DO SỰ CỐ [${bookingId}]</b>\n👤 Khách: <b>${bk.customer_name}</b>\n❌ Xe cũ: <b>${oldCarId}</b> (Đã khóa bảo dưỡng)\n✨ Xe mới: <b>${newCarId}</b>\n📝 Lý do: ${reason}`;
+        if (localSettingsData.notify_dispatch !== false) {
+            window.sendTelegramNotification(tgMsg);
+        }
+
+        alert(`Đã đổi xe thành công từ ${oldCarId} sang ${newCarId}!`);
+        closeChangeCarModal();
+    }).catch(err => {
+        alert("Lỗi khi đổi xe: " + err.message);
+    });
+});
+// ==========================================
+// HỆ THỐNG XÁC THỰC BẢN QUYỀN & CẢNH BÁO SẮP HẾT HẠN (REALTIME CHECK)
+// ==========================================
+function getOrCreateDeviceId() {
+    let deviceId = localStorage.getItem('motorent_device_uuid');
+    if (!deviceId) {
+        deviceId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+        localStorage.setItem('motorent_device_uuid', deviceId);
+    }
+    return deviceId;
+}
+
+function checkSoftwareLicense() {
+    const savedKey = localStorage.getItem('motorent_software_license_key');
+    const licenseModal = document.getElementById('license-check-modal');
+    const deviceId = getOrCreateDeviceId();
+
+    if (!savedKey) {
+        if (licenseModal) licenseModal.classList.remove('hidden');
+        return;
+    }
+
+    const licenseRef = ref(db, `licenses/${savedKey}`);
+    
+    onValue(licenseRef, (snapshot) => {
+        const licData = snapshot.val();
+        const now = new Date();
+
+        if (!licData || licData.is_active === false || new Date(licData.expires_at) < now) {
+            localStorage.removeItem('motorent_software_license_key');
+            if (licenseModal) licenseModal.classList.remove('hidden');
+            if (licData && new Date(licData.expires_at) < now) {
+                alert("⚠️ Mã bản quyền phần mềm của bạn đã hết hạn sử dụng!");
+            }
+        } else {
+            const registeredDevices = licData.devices || {};
+            let isThisDeviceRegistered = false;
+            
+            Object.values(registeredDevices).forEach(devId => {
+                if (devId === deviceId) isThisDeviceRegistered = true;
+            });
+
+            if (!isThisDeviceRegistered) {
+                alert("⚠️ Thiết bị này đã bị gỡ khỏi danh sách bản quyền bởi quản trị viên! Vui lòng kích hoạt lại.");
+                localStorage.removeItem('motorent_software_license_key');
+                if (licenseModal) licenseModal.classList.remove('hidden');
+                return;
+            }
+
+            // --- TÍNH TOÁN SỐ NGÀY CÒN LẠI ĐỂ BẬT/TẮT FLOATING ICON ---
+            const expireDate = new Date(licData.expires_at);
+            const timeDiff = expireDate.getTime() - now.getTime();
+            const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+            const floatBtn = document.getElementById('license-warning-float-btn');
+
+            // Nếu còn từ 3 ngày trở xuống hoặc đã hết hạn -> Hiển thị icon nổi màu đỏ góc phải
+            if (daysLeft <= 3) {
+                if (floatBtn) floatBtn.classList.remove('hidden');
+            } else {
+                if (floatBtn) floatBtn.classList.add('hidden');
+            }
+
+            if (licenseModal) licenseModal.classList.add('hidden');
+        }
+    });
+}
+
+window.verifyAndActivateLicense = function() {
+    const inputKey = document.getElementById('activation-key-input').value.trim().toUpperCase();
+    const deviceId = getOrCreateDeviceId();
+
+    if (!inputKey) {
+        alert("Vui lòng nhập mã bản quyền!");
+        return;
+    }
+
+    const licenseRef = ref(db, `licenses/${inputKey}`);
+    onValue(licenseRef, (snapshot) => {
+        const licData = snapshot.val();
+        if (!licData) {
+            alert("❌ Mã bản quyền không tồn tại trong hệ thống!");
+            return;
+        }
+
+        if (licData.is_active === false) {
+            alert("❌ Mã bản quyền này đã bị khóa!");
+            return;
+        }
+
+        const now = new Date();
+        if (new Date(licData.expires_at) < now) {
+            alert("❌ Mã bản quyền mới này đã hết hạn sử dụng!");
+            return;
+        }
+
+        // --- TÍNH TOÁN SỐ NGÀY CỦA MÃ MỚI ĐƯỢC NHẬP VÀO ---
+        const newKeyExpDate = new Date(licData.expires_at);
+        const newKeyCreatedDate = licData.created_at ? new Date(licData.created_at) : now;
+        // Số ngày của mã mới (Làm tròn)
+        const daysToAdd = Math.max(1, Math.ceil((newKeyExpDate.getTime() - newKeyCreatedDate.getTime()) / (1000 * 3600 * 24)));
+
+        let registeredDevices = licData.devices || {};
+        
+        let alreadyExists = false;
+        Object.values(registeredDevices).forEach(devId => {
+            if (devId === deviceId) alreadyExists = true;
+        });
+
+        if (!alreadyExists) {
+            const currentCount = Object.keys(registeredDevices).length;
+            if (currentCount >= licData.max_devices) {
+                alert(`❌ Gói bản quyền này chỉ cho phép tối đa ${licData.max_devices} máy truy cập đồng thời. Đã đủ thiết bị đăng ký!`);
+                return;
+            }
+            let newSlotKey = 'slot_1';
+            let i = 1;
+            while (registeredDevices[newSlotKey]) {
+                i++;
+                newSlotKey = `slot_${i}`;
+            }
+            registeredDevices[newSlotKey] = deviceId;
+        }
+
+        // --- KIỂM TRA XEM MÁY ĐÃ CÓ KEY CŨ HAY CHƯA ĐỂ CỘNG DỒN ---
+        const oldSavedKey = localStorage.getItem('motorent_software_license_key');
+        
+        let finalExpirationDate = newKeyExpDate; // Mặc định lấy hạn của key mới
+
+        if (oldSavedKey && oldSavedKey !== inputKey) {
+            // Nếu có key cũ khác, ta lấy thông tin hạn cũ từ Firebase để cộng dồn
+            const oldLicenseRef = ref(db, `licenses/${oldSavedKey}`);
+            onValue(oldLicenseRef, (oldSnap) => {
+                const oldData = oldSnap.val();
+                if (oldData && oldData.expires_at) {
+                    const oldExpDate = new Date(oldData.expires_at);
+                    
+                    // Nếu key cũ vẫn còn hạn, ta lấy mốc thời gian của key cũ làm gốc rồi cộng thêm số ngày của key mới
+                    const baseDate = oldExpDate > now ? oldExpDate : now;
+                    finalExpirationDate = new Date(baseDate.getTime() + (daysToAdd * 24 * 60 * 60 * 1000));
+                }
+            }, { onlyOnce: true });
+        }
+
+        // Cập nhật lại danh sách thiết bị và ngày hết hạn mới (đã cộng dồn nếu có) lên Firebase
+        update(ref(db, `licenses/${inputKey}`), { 
+            devices: registeredDevices,
+            expires_at: finalExpirationDate.toISOString()
+        }).then(() => {
+            localStorage.setItem('motorent_software_license_key', inputKey);
+            document.getElementById('license-check-modal')?.classList.add('hidden');
+            alert(`Kích hoạt thành công! Thời hạn bản quyền đã được tự động cộng dồn đến ngày: ${finalExpirationDate.toLocaleDateString('vi-VN')}`);
+            location.reload();
+        });
+    }, { onlyOnce: true });
+};
+
+// Khởi chạy kiểm tra bản quyền khi mở ứng dụng
+setTimeout(() => {
+    checkSoftwareLicense();
+}, 500);
+// ==========================================
+// HIỂN THỊ & QUẢN LÝ THÔNG TIN BẢN QUYỀN TRÊN GIAO DIỆN CÀI ĐẶT
+// ==========================================
+function updateLicenseInfoUI(licData, key) {
+    const keyNode = document.getElementById('info-lic-key');
+    const packageNode = document.getElementById('info-lic-package');
+    const createdNode = document.getElementById('info-lic-created');
+    const expiresNode = document.getElementById('info-lic-expires');
+    const statusNode = document.getElementById('info-lic-status');
+
+    if (!keyNode) return;
+
+    if (!licData) {
+        keyNode.innerText = "Chưa kích hoạt";
+        return;
+    }
+
+    const now = new Date();
+    const expDate = new Date(licData.expires_at);
+    const isExpired = expDate < now;
+    const timeDiff = expDate.getTime() - now.getTime();
+    const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+    keyNode.innerText = key;
+    packageNode.innerText = `Gói ${licData.max_devices} Máy (Khách: ${licData.client_name || 'Đại lý'})`;
+    createdNode.innerText = licData.created_at ? new Date(licData.created_at).toLocaleDateString('vi-VN') : '--';
+    expiresNode.innerText = `${expDate.toLocaleDateString('vi-VN')} (Còn lại: ${isExpired ? 'Đã hết hạn' : daysLeft + ' ngày'})`;
+    
+    statusNode.innerHTML = isExpired ? 
+        '<span class="text-rose-600">Đã hết hạn</span>' : 
+        '<span class="text-emerald-600">Đang hoạt động tốt</span>';
+}
+
+// Cho phép người dùng ngắt kết nối key để nhập key mới
+window.handleLogoutLicense = function() {
+    if (confirm("Bạn có chắc chắn muốn ngắt kết nối mã bản quyền hiện tại trên thiết bị này không?")) {
+        localStorage.removeItem('motorent_software_license_key');
+        location.reload();
+    }
+};
+
+// Lắng nghe dữ liệu bản quyền theo thời gian thực để hiển thị ra tab Cài đặt
+document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(() => {
+        const savedKey = localStorage.getItem('motorent_software_license_key');
+        if (savedKey) {
+            onValue(ref(db, `licenses/${savedKey}`), (snapshot) => {
+                const data = snapshot.val();
+                updateLicenseInfoUI(data, savedKey);
+            });
+        }
+    }, 1000);
+});
+
+// ==========================================
+// HỆ THỐNG CHỐNG GIAN LẬN ĐỔI LÙI NGÀY GIỜ HỆ THỐNG
+// ==========================================
+function checkSystemTimeTampering() {
+    const lastTimeKey = 'motorent_last_verified_timestamp';
+    const currentDeviceTime = new Date().getTime();
+    
+    const savedLastTime = localStorage.getItem(lastTimeKey);
+    
+    if (savedLastTime) {
+        const lastTime = parseInt(savedLastTime);
+        
+        // Nếu thời gian hiện tại của hệ thống nhỏ hơn thời gian đã lưu lần trước (Có hành vi vặn lùi đồng hồ > 1 giờ)
+        if (currentDeviceTime < (lastTime - 3600000)) {
+            alert("⚠️ CẢNH BÁO BẢO MẬT:\nPhát hiện đồng hồ hệ thống máy tính đã bị chỉnh lùi thời gian để trục lợi bản quyền! Phần mềm sẽ khóa lại để bảo vệ.");
+            localStorage.removeItem('motorent_software_license_key');
+            localStorage.removeItem(lastTimeKey);
+            location.reload();
+            return false;
+        }
+    }
+    
+    // Cập nhật lại mốc thời gian chạy mới nhất (chỉ tiến lên, không lùi xuống)
+    if (!savedLastTime || currentDeviceTime > parseInt(savedLastTime)) {
+        localStorage.setItem(lastTimeKey, currentDeviceTime.toString());
+    }
+    return true;
+}
+
+// Chạy kiểm tra chống gian lận ngay khi khởi động ứng dụng và định kỳ mỗi 30 phút
+setTimeout(() => {
+    if (checkSystemTimeTampering()) {
+        checkSoftwareLicense();
+    }
+}, 400);
+
+// Kiểm tra ngầm liên tục mỗi 30 phút khi app đang mở
+setInterval(() => {
+    checkSystemTimeTampering();
+}, 30 * 60 * 1000);
