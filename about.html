@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOTORENT SYSTEM - Giải Pháp Quản Lý Cho Thuê Xe Máy Chuyên Nghiệp</title>
+    <!-- Tailwind CSS & FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              emerald: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- HEADER / NAVBAR -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-xl shadow-md">M</div>
+                <div>
+                    <h1 class="text-lg font-black tracking-tight text-slate-900">Motor<span class="text-emerald-600">Ent</span></h1>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Rental Management System</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="tel:0906255788" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs shadow-lg shadow-emerald-600/30 transition flex items-center gap-2">
+                    <i class="fa-solid fa-phone"></i> Hotline: 0906.255.788
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="py-16 md:py-24 px-6 bg-gradient-to-b from-white to-emerald-50/50 border-b border-slate-200">
+        <div class="max-w-5xl mx-auto text-center space-y-6">
+            <span class="px-3.5 py-1.5 bg-emerald-100 text-emerald-800 rounded-full text-xs font-black tracking-wide uppercase">
+                🚀 Giải Pháp Chuyên Nghiệp Cho Bến Bãi
+            </span>
+            <h1 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+                Phần Mềm Quản Lý Cho Thuê Xe Máy <br class="hidden md:inline"><span class="text-emerald-600">Toàn Diện & Tự Động Hóa</span>
+            </h1>
+            <p class="text-sm md:text-base text-slate-600 max-w-2xl mx-auto font-medium">
+                Tối ưu hóa toàn bộ quy trình vận hành bến bãi: quản lý đội xe, hợp đồng điện tử, phân quyền nhân viên, thu chi tự động đến hệ thống báo cáo kinh doanh trực quan đa chiều.
+            </p>
+            <div class="pt-2 flex justify-center gap-3">
+                <a href="#features" class="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs transition shadow-lg">
+                    Khám Phá Tính Năng
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN FEATURES CONTAINER -->
+    <main class="max-w-7xl mx-auto px-6 py-16 space-y-20" id="features">
+
+        <!-- 1. DASHBOARD & THỜI GIAN THỰC -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-4">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-lg font-bold shadow-inner">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900">Tổng Quan & Dashboard Realtime</h2>
+                <p class="text-xs md:text-sm text-slate-600 leading-relaxed font-medium">
+                    Hệ thống tự động cập nhật liên tục tổng số xe trong bến, trạng thái xe sẵn sàng hay đang thuê. Chủ bến bãi dễ dàng nắm bắt doanh thu tháng và danh sách các xe cần thu hồi ngay trong ngày hoặc các xe quá hạn thuê nhờ hệ thống cảnh báo thông minh.
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl space-y-3">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i> Các chỉ số cốt lõi
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-slate-50 rounded-2xl border">Thống kê tổng xe / bãi</div>
+                    <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-700">Xe sẵn sàng & đang thuê</div>
+                    <div class="p-3 bg-amber-50 rounded-2xl border border-amber-100 text-amber-700">Quản lý xe quá hạn</div>
+                    <div class="p-3 bg-blue-50 rounded-2xl border border-blue-100 text-blue-700">Doanh thu thời gian thực</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. QUẢN LÝ ĐỘI XE & BẢO DƯỠNG -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl space-y-3 order-2 md:order-1">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-slate-50 rounded-2xl border">Định danh số khung, số máy</div>
+                    <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-700">Cảnh báo thay nhớt định mức</div>
+                    <div class="p-3 bg-rose-50 rounded-2xl border border-rose-100 text-rose-700">Kiểm tra bảo hiểm, đăng kiểm</div>
+                    <div class="p-3 bg-amber-50 rounded-2xl border border-amber-100 text-amber-700">Khóa bảo dưỡng linh hoạt</div>
+                </div>
+            </div>
+            <div class="space-y-4 order-1 md:order-2">
+                <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-lg font-bold shadow-inner">
+                    <i class="fa-solid fa-motorcycle"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900">Quản Lý Đội Xe & Bảo Dưỡng Định Kỳ</h2>
+                <p class="text-xs md:text-sm text-slate-600 leading-relaxed font-medium">
+                    Theo dõi toàn bộ thông tin chi tiết từng phương tiện. Hệ thống tự động cảnh báo thời điểm cần thay nhớt máy, nhớt lap dựa trên số Km Odo, cũng như cảnh báo hạn bảo hiểm và đăng kiểm, giúp kéo dài tuổi thọ xe và hạn chế tối đa rủi ro vận hành.
+                </p>
+            </div>
+        </div>
+
+        <!-- 3. VÒNG ĐỜI HỢP ĐỒNG & BÀN GIAO -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-4">
+                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-lg font-bold shadow-inner">
+                    <i class="fa-solid fa-file-contract"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900">Vòng Đời Hợp Đồng & Checklist Bàn Giao</h2>
+                <p class="text-xs md:text-sm text-slate-600 leading-relaxed font-medium">
+                    Tối ưu hóa quy trình giao trả xe với công nghệ hiện đại: Quét mã QR code trên xe, quét mã CCCD, chụp ảnh hiện trạng xe 8 góc và lấy chữ ký điện tử trực tiếp trên màn hình. Hỗ trợ đầy đủ tính năng gia hạn hợp đồng và đổi xe giữa chừng khi phát sinh sự cố.
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl space-y-3">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-slate-50 rounded-2xl border">Quét mã QR xe & CCCD</div>
+                    <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-700">Chụp ảnh & Ký số điện tử</div>
+                    <div class="p-3 bg-blue-50 rounded-2xl border border-blue-100 text-blue-700">Xuất hợp đồng ra file PDF</div>
+                    <div class="p-3 bg-amber-50 rounded-2xl border border-amber-100 text-amber-700">Quyết toán trả xe tự động</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. QUẢN LÝ NHÂN VIÊN & PHÂN QUYỀN BẢO MẬT -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl space-y-3 order-2 md:order-1">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-purple-50 rounded-2xl border border-purple-100 text-purple-700">Quản trị viên (Admin)</div>
+                    <div class="p-3 bg-indigo-50 rounded-2xl border border-indigo-100 text-indigo-700">Quản lý bến bãi</div>
+                    <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-700">Kế toán tài chính</div>
+                    <div class="p-3 bg-amber-50 rounded-2xl border border-amber-100 text-amber-700">Nhân viên Giao/Trả xe</div>
+                </div>
+            </div>
+            <div class="space-y-4 order-1 md:order-2">
+                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-lg font-bold shadow-inner">
+                    <i class="fa-solid fa-users-gear"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900">Quản Lý Nhân Viên & Phân Quyền Bảo Mật</h2>
+                <p class="text-xs md:text-sm text-slate-600 leading-relaxed font-medium">
+                    Kiểm soát chặt chẽ hoạt động của đội ngũ nhân sự thông qua 5 cấp độ phân quyền bảo mật: Admin toàn quyền, Quản lý bến bãi, Kế toán, Nhân viên Giao/Trả xe và Sale kinh doanh. Giúp phân tách rõ ràng trách nhiệm công việc và bảo vệ dữ liệu nội bộ tối đa.
+                </p>
+            </div>
+        </div>
+
+        <!-- 5. QUẢN LÝ THU CHI TỰ ĐỘNG -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-4">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-lg font-bold shadow-inner">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900">Quản Lý Thu Chi Tự Động & Sổ Quỹ</h2>
+                <p class="text-xs md:text-sm text-slate-600 leading-relaxed font-medium">
+                    Hệ thống tự động ghi nhận dòng tiền mà không cần nhập liệu thủ công: tự động tạo phiếu thu khi khách đặt cọc hoặc quyết toán trả xe, và tự động tạo phiếu chi khi phát sinh chi phí bảo dưỡng. Mọi thao tác sửa/xóa đều được ghi vết minh bạch qua nhật ký kiểm soát (Audit Logs).
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl space-y-3">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-700">Tự động sinh phiếu thu cọc</div>
+                    <div class="p-3 bg-rose-50 rounded-2xl border border-rose-100 text-rose-700">Tự động sinh phiếu chi bảo dưỡng</div>
+                    <div class="p-3 bg-slate-50 rounded-2xl border">Phân loại tiền mặt / chuyển khoản</div>
+                    <div class="p-3 bg-amber-50 rounded-2xl border border-amber-100 text-amber-700">Nhật ký kiểm soát Audit Logs</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. BÁO CÁO TRỰC QUAN & PHÂN TÍCH -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl space-y-3 order-2 md:order-1">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-purple-50 rounded-2xl border border-purple-100 text-purple-700">Biểu đồ doanh thu vs chi phí</div>
+                    <div class="p-3 bg-blue-50 rounded-2xl border border-blue-100 text-blue-700">Cơ cấu doanh thu theo loại xe</div>
+                    <div class="p-3 bg-amber-50 rounded-2xl border border-amber-100 text-amber-700">Top 5 xe doanh thu cao nhất</div>
+                    <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-700">Xếp hạng khách hàng VIP</div>
+                </div>
+            </div>
+            <div class="space-y-4 order-1 md:order-2">
+                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-lg font-bold shadow-inner">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900">Báo Cáo Trực Quan & Phân Tích Đa Dân Chiều</h2>
+                <p class="text-xs md:text-sm text-slate-600 leading-relaxed font-medium">
+                    Cung cấp hệ thống biểu đồ tương tác trực quan về xu hướng doanh thu, chi phí và lợi nhuận ròng. Thống kê cơ cấu doanh thu theo loại xe, cùng bảng xếp hạng Top 5 xe mang lại doanh thu cao nhất và Top 5 khách hàng VIP. Hỗ trợ xuất toàn bộ báo cáo ra file PDF chuyên nghiệp.
+                </p>
+            </div>
+        </div>
+
+        <!-- 7. TỰ ĐỘNG HÓA & BẢO MẬT BẢN QUYỀN -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-4">
+                <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-lg font-bold shadow-inner">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900">Tự Động Hóa Telegram & Bảo Mật Bản Quyền</h2>
+                <p class="text-xs md:text-sm text-slate-600 leading-relaxed font-medium">
+                    Tự động gửi thông báo tức thời về nhóm Telegram khi có đơn cọc mới, lịch bàn giao xe hoặc quyết toán trả xe. Hệ thống bản quyền thông minh kiểm soát theo số máy kích hoạt, kết hợp cơ chế chống gian lận lùi thời gian hệ thống và cảnh báo hết hạn trước 3 ngày trực quan.
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xl space-y-3">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 bg-blue-50 rounded-2xl border border-blue-100 text-blue-700">Bắn tin nhắn qua Telegram Bot</div>
+                    <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 text-emerald-700">Bảo mật bản quyền theo số máy</div>
+                    <div class="p-3 bg-rose-50 rounded-2xl border border-rose-100 text-rose-700">Chống gian lận đổi lùi giờ</div>
+                    <div class="p-3 bg-amber-50 rounded-2xl border border-amber-100 text-amber-700">Cảnh báo hết hạn trước 3 ngày</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-12 px-6 mt-20">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+            <div>
+                <h3 class="font-black text-sm text-slate-900">MOTORENT SYSTEM</h3>
+                <p class="text-xs text-slate-400 mt-1">Phần mềm quản lý cho thuê xe máy chuyên nghiệp hàng đầu.</p>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1">
+                <p>Hotline hỗ trợ bản quyền: <b class="text-slate-900">0906.255.788</b> (Mr Bảo)</p>
+                <p>Website: <a href="https://homestechjsc.vn" target="_blank" class="text-emerald-600 font-bold hover:underline">homestechjsc.vn</a></p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
