@@ -772,10 +772,10 @@
         </div>
     </div>
     
-    <input type="file" id="dispatch-photos" accept="image/*" multiple capture="environment" class="hidden" onchange="handleDispatchPhotosSelected(event)">
-    <button type="button" onclick="document.getElementById('dispatch-photos').click()" class="w-full py-2.5 bg-slate-900 border border-slate-800 text-white font-semibold rounded-xl active:scale-95 transition">
-        <i class="fa-solid fa-camera mr-1"></i> Chụp / Chọn ảnh bàn giao xe
-    </button>
+    <input type="file" id="dispatch-photos" accept="image/*" capture="environment" class="hidden" onchange="handleDispatchPhotosSelected(event)">
+<button type="button" onclick="triggerPhotoCapture()" class="w-full py-2.5 bg-slate-900 border border-slate-800 text-white font-semibold rounded-xl active:scale-95 transition">
+    <i class="fa-solid fa-camera mr-1"></i> Chụp ảnh hiện trạng xe (Tối đa 3 hình)
+</button>
     
     <!-- Khu vực hiển thị hình ảnh xem trước trước khi bàn giao -->
     <div id="dispatch-photo-preview" class="grid grid-cols-4 gap-1.5 pt-1">
