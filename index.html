@@ -132,19 +132,19 @@
         <section id="tab-content-dashboard" class="tab-section active space-y-3">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                    <span class="text-[10px] font-extrabold uppercase text-slate-400">TỔNG XE / BÃI</span>
+                    <span class="text-[12px] font-extrabold uppercase text-slate-400">TỔNG XE / BÃI</span>
                     <h3 id="count-total" class="text-2xl font-black text-slate-900 mt-1">0</h3>
                 </div>
                 <div class="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200/80 shadow-sm flex flex-col justify-between">
-                    <span class="text-[10px] font-extrabold uppercase text-emerald-700">XE SẴN SÀNG</span>
+                    <span class="text-[12px] font-extrabold uppercase text-emerald-700">XE SẴN SÀNG</span>
                     <h3 id="count-available" class="text-2xl font-black text-emerald-600 mt-1">0</h3>
                 </div>
                 <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/80 shadow-sm flex flex-col justify-between">
-                    <span class="text-[10px] font-extrabold uppercase text-amber-700">ĐANG THUÊ / QUÁ HẠN</span>
+                    <span class="text-[12px] font-extrabold uppercase text-amber-700">ĐANG THUÊ / QUÁ HẠN</span>
                     <h3 id="count-rented" class="text-2xl font-black text-amber-600 mt-1">0</h3>
                 </div>
                 <div class="bg-blue-50/60 p-4 rounded-2xl border border-blue-200/80 shadow-sm flex flex-col justify-between">
-                    <span class="text-[10px] font-extrabold uppercase text-blue-700">DOANH THU THÁNG</span>
+                    <span class="text-[12px] font-extrabold uppercase text-blue-700">DOANH THU THÁNG</span>
                     <h3 id="count-monthly-revenue" class="text-xl font-black text-blue-600 mt-1">0 đ</h3>
                 </div>
             </div>
@@ -155,7 +155,7 @@
         <h4 class="font-bold text-xs uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
             <i class="fa-solid fa-clock-rotate-left"></i> Xe Phải Thu Hồi Hôm Nay & Quá Hạn
         </h4>
-        <span id="dash-return-total-badge" class="bg-rose-50 text-rose-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-rose-200">0 xe</span>
+        <span id="dash-return-total-badge" class="bg-rose-50 text-rose-700 text-[12px] font-bold px-2.5 py-0.5 rounded-full border border-rose-200">0 xe</span>
     </div>
     <!-- Danh sách được thiết kế dạng Card hiện đại -->
     <div class="space-y-2" id="dash-today-returns-list"></div>
@@ -186,7 +186,7 @@
             <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
                 <div>
                     <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Hồ Sơ Khách Hàng</h4>
-                    <p class="text-[10px] text-slate-400">Danh sách định danh & lịch sử thuê xe</p>
+                    <p class="text-[12px] text-slate-400">Danh sách định danh & lịch sử thuê xe</p>
                 </div>
                 <button type="button" onclick="openAddCustomerModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1">
                     <i class="fa-solid fa-user-plus text-xs"></i>
@@ -207,7 +207,7 @@
             <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
                 <div>
                     <h4 class="font-bold text-xs text-slate-800 uppercase">Danh sách đơn thuê xe</h4>
-                    <p class="text-[10px] text-slate-400">Quản lý đơn cọc, giao xe và lịch trình</p>
+                    <p class="text-[12px] text-slate-400">Quản lý đơn cọc, giao xe và lịch trình</p>
                 </div>
                 <button type="button" onclick="openBookingModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1 shadow-sm transition">
                     <i class="fa-solid fa-plus text-xs"></i>
@@ -223,7 +223,7 @@
             <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
                 <div>
                     <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Quản Lý Bảo Dưỡng & Giấy Tờ</h4>
-                    <p class="text-[10px] text-slate-400">Cảnh báo thay nhớt, đăng kiểm & bảo hiểm</p>
+                    <p class="text-[12px] text-slate-400">Cảnh báo thay nhớt, đăng kiểm & bảo hiểm</p>
                 </div>
                 <button type="button" onclick="openMaintenanceModal()" class="bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1">
                     <i class="fa-solid fa-screwdriver-wrench text-xs"></i>
@@ -245,7 +245,7 @@
             <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
                 <div>
                     <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Sổ Quỹ Thu / Chi</h4>
-                    <p class="text-[10px] text-slate-400">Theo dõi dòng tiền thu chi bến bãi</p>
+                    <p class="text-[12px] text-slate-400">Theo dõi dòng tiền thu chi bến bãi</p>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button type="button" onclick="openAuditLogsModal()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs px-2.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1" title="Xem Nhật Ký Thay Đổi">
@@ -267,7 +267,7 @@
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Loại phiếu</label>
+                        <label class="block text-[12px] font-bold text-slate-400 uppercase mb-1">Loại phiếu</label>
                         <select id="cf-filter-type" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-semibold text-slate-700 outline-none">
                             <option value="ALL">-- Tất cả loại --</option>
                             <option value="INCOME">Phiếu Thu (+)</option>
@@ -275,7 +275,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Hình thức</label>
+                        <label class="block text-[12px] font-bold text-slate-400 uppercase mb-1">Hình thức</label>
                         <select id="cf-filter-method" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-semibold text-slate-700 outline-none">
                             <option value="ALL">-- Tất cả hình thức --</option>
                             <option value="CASH">Tiền mặt</option>
@@ -286,11 +286,11 @@
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Từ ngày</label>
+                        <label class="block text-[12px] font-bold text-slate-400 uppercase mb-1">Từ ngày</label>
                         <input type="date" id="cf-filter-date-from" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-1.5 text-xs font-semibold text-slate-700 outline-none">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Đến ngày</label>
+                        <label class="block text-[12px] font-bold text-slate-400 uppercase mb-1">Đến ngày</label>
                         <input type="date" id="cf-filter-date-to" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-1.5 text-xs font-semibold text-slate-700 outline-none">
                     </div>
                 </div>
@@ -298,11 +298,11 @@
 
             <div class="grid grid-cols-2 gap-2 text-xs">
                 <div class="bg-emerald-50/80 border border-emerald-200/80 p-2.5 rounded-xl">
-                    <span class="text-[10px] text-emerald-700 font-bold uppercase">Tổng Thu Lọc ĐƯỢC</span>
+                    <span class="text-[12px] text-emerald-700 font-bold uppercase">Tổng Thu Lọc ĐƯỢC</span>
                     <div id="cf-summary-income" class="font-black text-emerald-700 text-sm mt-0.5">0 đ</div>
                 </div>
                 <div class="bg-rose-50/80 border border-rose-200/80 p-2.5 rounded-xl">
-                    <span class="text-[10px] text-rose-700 font-bold uppercase">Tổng Chi Lọc ĐƯỢC</span>
+                    <span class="text-[12px] text-rose-700 font-bold uppercase">Tổng Chi Lọc ĐƯỢC</span>
                     <div id="cf-summary-expense" class="font-black text-rose-700 text-sm mt-0.5">0 đ</div>
                 </div>
             </div>
@@ -317,7 +317,7 @@
         <div class="flex justify-between items-center">
             <div>
                 <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Báo Cáo Hiệu Quả Kinh Doanh</h4>
-                <p class="text-[10px] text-slate-400">Phân tích doanh thu, chi phí, lợi nhuận & công suất bến bãi</p>
+                <p class="text-[12px] text-slate-400">Phân tích doanh thu, chi phí, lợi nhuận & công suất bến bãi</p>
             </div>
             <button type="button" onclick="exportReportPDF()" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition">
                 <i class="fa-solid fa-file-pdf text-rose-400"></i> Xuất Báo Cáo
@@ -343,25 +343,25 @@
     <!-- 4 THẺ TỔNG QUAN KPIs TÀI CHÍNH -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
         <div class="bg-white p-3.5 rounded-2xl border border-emerald-100 shadow-sm">
-            <span class="text-[10px] font-bold text-emerald-600 uppercase">Tổng Doanh Thu</span>
+            <span class="text-[12px] font-bold text-emerald-600 uppercase">Tổng Doanh Thu</span>
             <div id="rpt-kpi-revenue" class="text-lg font-black text-emerald-600 mt-1">0 đ</div>
             <span class="text-[9px] text-slate-400">Từ các hợp đồng đã chốt</span>
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-rose-100 shadow-sm">
-            <span class="text-[10px] font-bold text-rose-600 uppercase">Tổng Chi Phí</span>
+            <span class="text-[12px] font-bold text-rose-600 uppercase">Tổng Chi Phí</span>
             <div id="rpt-kpi-expense" class="text-lg font-black text-rose-600 mt-1">0 đ</div>
             <span class="text-[9px] text-slate-400">Bảo dưỡng & Chi vận hành</span>
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-blue-100 shadow-sm">
-            <span class="text-[10px] font-bold text-blue-600 uppercase">Lợi Nhuận Ròng</span>
+            <span class="text-[12px] font-bold text-blue-600 uppercase">Lợi Nhuận Ròng</span>
             <div id="rpt-kpi-profit" class="text-lg font-black text-blue-600 mt-1">0 đ</div>
             <span class="text-[9px] text-slate-400">Doanh thu - Chi phí</span>
         </div>
 
         <div class="bg-white p-3.5 rounded-2xl border border-amber-100 shadow-sm">
-            <span class="text-[10px] font-bold text-amber-600 uppercase">Công Suất Xe</span>
+            <span class="text-[12px] font-bold text-amber-600 uppercase">Công Suất Xe</span>
             <div id="rpt-kpi-occupancy" class="text-lg font-black text-amber-600 mt-1">0%</div>
             <span class="text-[9px] text-slate-400">Tỷ lệ xe đang chạy</span>
         </div>
@@ -407,7 +407,7 @@
             <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
                 <div>
                     <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Tài Khoản Nhân Viên</h4>
-                    <p class="text-[10px] text-slate-400">Quản lý tài khoản, vai trò & phân quyền</p>
+                    <p class="text-[12px] text-slate-400">Quản lý tài khoản, vai trò & phân quyền</p>
                 </div>
                 <button type="button" onclick="openAddStaffModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1">
                     <i class="fa-solid fa-user-plus text-xs"></i>
@@ -427,7 +427,7 @@
         <section id="tab-content-settings" class="tab-section space-y-4">
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
                 <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Cài Đặt Hệ Thống & Tự Động Hóa</h4>
-                <p class="text-[10px] text-slate-400">Cấu hình tham số bảo dưỡng, bot Telegram & chính sách bến bãi</p>
+                <p class="text-[12px] text-slate-400">Cấu hình tham số bảo dưỡng, bot Telegram & chính sách bến bãi</p>
             </div>
 
             <form id="settings-form" class="space-y-4 text-xs pb-20">
@@ -532,9 +532,9 @@
         <div class="flex justify-between items-center">
             <div>
                 <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Lịch Sử & Vòng Đời Hợp Đồng</h4>
-                <p class="text-[10px] text-slate-400">Tra cứu hợp đồng đang chạy, đã hoàn tất & lịch sử gia hạn</p>
+                <p class="text-[12px] text-slate-400">Tra cứu hợp đồng đang chạy, đã hoàn tất & lịch sử gia hạn</p>
             </div>
-            <span id="history-total-badge" class="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">0 đơn</span>
+            <span id="history-total-badge" class="bg-emerald-50 text-emerald-700 text-[12px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">0 đơn</span>
         </div>
 
         <!-- Thanh Tìm kiếm & Lọc trạng thái -->
@@ -641,11 +641,11 @@
         <div class="flex justify-between items-center border-b border-slate-100 pb-3">
             <div>
                 <h3 class="font-bold text-sm text-slate-900">Nhật Ký Thay Đổi & Kiểm Soát (Audit Logs)</h3>
-                <p class="text-[10px] text-slate-400">Lịch sử tạo, chỉnh sửa, xóa phiếu thu/chi & hợp đồng</p>
+                <p class="text-[12px] text-slate-400">Lịch sử tạo, chỉnh sửa, xóa phiếu thu/chi & hợp đồng</p>
             </div>
             <!-- Cụm nút công cụ phía góc phải: Nút Xóa tất cả & Nút Đóng -->
             <div class="flex items-center gap-2">
-                <button type="button" onclick="clearAllAuditLogs()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1.5 rounded-xl font-bold text-[10px] transition flex items-center gap-1 shadow-sm" title="Xóa toàn bộ lịch sử log">
+                <button type="button" onclick="clearAllAuditLogs()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1.5 rounded-xl font-bold text-[12px] transition flex items-center gap-1 shadow-sm" title="Xóa toàn bộ lịch sử log">
                     <i class="fa-solid fa-trash-can"></i> Xóa tất cả
                 </button>
                 <button type="button" onclick="closeAuditLogsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm hover:bg-slate-200 transition">&times;</button>
@@ -755,7 +755,7 @@
             <span>1. Quét QR Code trên xe</span>
             <span id="qr-result-text" class="text-emerald-600 font-mono text-xs">Chưa quét</span>
         </label>
-        <p class="text-[10px] text-slate-400 italic">Tính năng giúp xác định giao đúng xe khi khách đặt</p>
+        <p class="text-[12px] text-slate-400 italic">Tính năng giúp xác định giao đúng xe khi khách đặt</p>
     </div>
     
     <!-- Ban đầu khung camera sẽ ẩn (hidden) -->
@@ -811,7 +811,7 @@
     
     <!-- Khu vực hiển thị hình ảnh xem trước trước khi bàn giao -->
     <div id="dispatch-photo-preview" class="grid grid-cols-4 gap-1.5 pt-1">
-        <span class="col-span-4 text-[10px] text-slate-400 text-center italic">Chưa có ảnh chụp nào được chọn.</span>
+        <span class="col-span-4 text-[12px] text-slate-400 text-center italic">Chưa có ảnh chụp nào được chọn.</span>
     </div>
 </div>
 
@@ -845,7 +845,7 @@
                 <div>
                     <label class="font-semibold text-slate-700">Số điện thoại (*)</label>
                     <input type="text" id="book-customer-phone" required placeholder="Nhập SĐT..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
-                    <span id="customer-match-badge" class="text-[10px] mt-0.5 block"></span>
+                    <span id="customer-match-badge" class="text-[12px] mt-0.5 block"></span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -906,7 +906,7 @@
         <div class="flex justify-between items-center border-b border-slate-100 pb-3">
             <div>
                 <h3 class="font-bold text-sm text-slate-900">Quyết Toán Trả Xe & Kết Thúc HĐ</h3>
-                <p id="return-modal-id" class="text-[10px] text-emerald-600 font-mono font-bold">Mã HĐ: --</p>
+                <p id="return-modal-id" class="text-[12px] text-emerald-600 font-mono font-bold">Mã HĐ: --</p>
             </div>
             <button type="button" onclick="closeReturnModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm">&times;</button>
         </div>
@@ -959,9 +959,9 @@
 
             <!-- Bảng quyết toán thực thu / hoàn cọc -->
             <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-center space-y-1">
-                <span class="text-[10px] font-bold text-slate-500 uppercase">Quyết toán thực tế</span>
+                <span class="text-[12px] font-bold text-slate-500 uppercase">Quyết toán thực tế</span>
                 <div id="return-live-billing" class="text-xl font-black text-emerald-700">0 đ</div>
-                <p id="return-live-subtext" class="text-[10px] text-slate-400">Đã trừ tiền đặt cọc trước của khách</p>
+                <p id="return-live-subtext" class="text-[12px] text-slate-400">Đã trừ tiền đặt cọc trước của khách</p>
             </div>
             <div>
     <label class="font-semibold text-slate-700 block mb-1">Hình thức thanh toán tiền thu thêm</label>
@@ -983,7 +983,7 @@
             <div class="flex justify-between items-center border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="font-bold text-sm text-slate-900">Chỉnh sửa đơn thuê xe</h3>
-                    <p id="edit-booking-id-title" class="text-[10px] text-emerald-600 font-mono font-bold">Mã HD: --</p>
+                    <p id="edit-booking-id-title" class="text-[12px] text-emerald-600 font-mono font-bold">Mã HD: --</p>
                 </div>
                 <button type="button" onclick="closeEditBookingModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm">&times;</button>
             </div>
@@ -1128,7 +1128,7 @@
                 </div>
 
                 <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
-                    <span class="font-bold text-[10px] text-slate-500 uppercase block">Quyền hạn áp dụng:</span>
+                    <span class="font-bold text-[12px] text-slate-500 uppercase block">Quyền hạn áp dụng:</span>
                     <div id="role-permission-preview" class="text-[11px] text-slate-600 font-medium"></div>
                 </div>
 
@@ -1194,7 +1194,7 @@
     </div>
 
     <!-- Bottom Navigation Bar (4 + 1 Submenu) -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 grid grid-cols-5 py-2 text-[10px] text-slate-400 font-semibold md:hidden z-40 shadow-lg">
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 grid grid-cols-5 py-2 text-[12px] text-slate-400 font-semibold md:hidden z-40 shadow-lg">
         <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-0.5 text-emerald-600 font-bold">
             <i class="fa-solid fa-chart-pie text-base"></i>
             <span>Tổng quan</span>
