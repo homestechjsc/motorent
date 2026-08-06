@@ -1,0 +1,21 @@
+{
+  "name": "HT Car Rental PWA",
+  "short_name": "HT Rental",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1e293b",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://homestechjsc.vn/wp-content/uploads/2026/08/iconmotorent.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://homestechjsc.vn/wp-content/uploads/2026/08/iconmotorent.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
