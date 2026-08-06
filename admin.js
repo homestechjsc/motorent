@@ -2246,33 +2246,57 @@ document.getElementById('maintenance-form')?.addEventListener('submit', function
         alert("Lỗi khi lưu bảo dưỡng: " + err.message);
     });
 });
+window.triggerPhotoCapture = function() {
+    if (uploadedDispatchImages.length >= 3) {
+        alert("Bạn đã chụp tối đa 3 hình ảnh hiện trạng xe cho phép!");
+        return;
+    }
+    document.getElementById('dispatch-photos').click();
+};
 
 window.handleDispatchPhotosSelected = function(event) {
-    const files = event.target.files;
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (uploadedDispatchImages.length >= 3) {
+        alert("Chỉ được phép tải lên tối đa 3 hình ảnh bàn giao!");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const base64Data = e.target.result;
+        uploadedDispatchImages.push(base64Data);
+        renderDispatchPhotoPreviews();
+    };
+    reader.readAsDataURL(file);
+    
+    // Reset input để có thể chụp tiếp hình tiếp theo nếu muốn
+    event.target.value = '';
+};
+
+function renderDispatchPhotoPreviews() {
     const previewContainer = document.getElementById('dispatch-photo-preview');
     if (!previewContainer) return;
     
     previewContainer.innerHTML = '';
-    uploadedDispatchImages = [];
 
-    if (files.length === 0) {
+    if (uploadedDispatchImages.length === 0) {
         previewContainer.innerHTML = '<span class="col-span-4 text-[10px] text-slate-400 text-center italic">Chưa có ảnh chụp nào được chọn.</span>';
         return;
     }
 
-    Array.from(files).forEach((file, index) => {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const base64Data = e.target.result;
-            uploadedDispatchImages.push(base64Data);
-
-            // Render khung hình ảnh xem trước thu nhỏ
-            previewContainer.innerHTML += `
-                <div class="relative rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-100 shadow-sm">
-                    <img src="${base64Data}" class="w-full h-full object-cover" alt="Ảnh bàn giao ${index + 1}">
-                    <span class="absolute bottom-0 inset-x-0 bg-slate-950/60 text-white text-[8px] text-center font-bold py-0.5">Ảnh ${index + 1}</span>
-                </div>`;
-        };
-        reader.readAsDataURL(file);
+    uploadedDispatchImages.forEach((imgSrc, index) => {
+        previewContainer.innerHTML += `
+            <div class="relative rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-100 shadow-sm">
+                <img src="${imgSrc}" class="w-full h-full object-cover" alt="Ảnh ${index + 1}">
+                <button type="button" onclick="removeDispatchPhoto(${index})" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow" title="Xóa ảnh">&times;</button>
+                <span class="absolute bottom-0 inset-x-0 bg-slate-950/60 text-white text-[8px] text-center font-bold py-0.5">Ảnh ${index + 1}/3</span>
+            </div>`;
     });
+}
+
+window.removeDispatchPhoto = function(index) {
+    uploadedDispatchImages.splice(index, 1);
+    renderDispatchPhotoPreviews();
 };
