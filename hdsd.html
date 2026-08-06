@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng Dẫn Sử Dụng - MOTORENT SYSTEM</title>
+    <!-- Tailwind CSS & FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- HEADER / HERO SECTION -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50 backdrop-blur-md bg-slate-900/95">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-600 p-2.5 rounded-xl text-white font-black text-lg shadow-lg">
+                    <i class="fa-solid fa-motorcycle"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight">MOTORENT SYSTEM</h1>
+                    <p class="text-[11px] text-emerald-400 font-medium">Tài liệu hướng dẫn sử dụng phần mềm quản lý cho thuê xe máy</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <a href="#support" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl transition shadow-sm">
+                    <i class="fa-solid fa-headset mr-1"></i> Hỗ trợ kỹ thuật
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+        <!-- SIDEBAR MỤC LỤC (DESKTOP) -->
+        <aside class="hidden lg:block lg:col-span-1 space-y-1 sticky top-24 h-[calc(100vh-7rem)] overflow-y-auto pr-2">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3 px-3">Nội dung hướng dẫn</p>
+            <a href="#sec-1" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">1. Đăng nhập hệ thống</a>
+            <a href="#sec-2" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">2. Quản lý tổng quan</a>
+            <a href="#sec-3" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">3. Đội xe & Bảo dưỡng</a>
+            <a href="#sec-4" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">4. Tạo đơn & Giao xe (QR/Ảnh)</a>
+            <a href="#sec-5" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">5. Trả xe & Quyết toán</a>
+            <a href="#sec-6" class="block px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">6. Sổ quỹ & Báo cáo PDF</a>
+        </aside>
+
+        <!-- NỘI DUNG CHÍNH -->
+        <div class="lg:col-span-3 space-y-8">
+
+            <!-- INTRO CARD -->
+            <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-6 sm:p-8 rounded-3xl shadow-xl space-y-3 relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 text-emerald-700/30 text-9xl font-black pointer-events-none">
+                    <i class="fa-solid fa-motorcycle"></i>
+                </div>
+                <span class="bg-white/20 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">Cẩm nang vận hành</span>
+                <h2 class="text-xl sm:text-2xl font-black tracking-tight">Hệ Thống Quản Lý Thuê Xe Chuyên Nghiệp</h2>
+                <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed max-w-2xl">
+                    MotorEnt System giúp bạn tối ưu hóa toàn bộ quy trình vận hành bến bãi: Từ việc lập hợp đồng, quét mã QR nhận diện xe, chụp ảnh kiểm tra hiện trạng, chữ ký điện tử đến quản lý dòng tiền sổ quỹ và báo cáo kinh doanh tự động.
+                </p>
+            </div>
+
+            <!-- SECTION 1: ĐĂNG NHẬP -->
+            <section id="sec-1" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">1</div>
+                    <h3 class="font-black text-sm uppercase text-slate-900">Đăng Nhập Hệ Thống</h3>
+                </div>
+                <div class="text-xs space-y-2 text-slate-600 leading-relaxed">
+                    <p>Để bắt đầu làm việc, nhân viên hoặc quản lý thực hiện các bước sau:</p>
+                    <ul class="list-disc pl-5 space-y-1.5 font-medium text-slate-700">
+                        <li>Truy cập vào ứng dụng phần mềm trên trình duyệt điện thoại hoặc máy tính.</li>
+                        <li>Nhập chính xác <b class="text-slate-900">Số điện thoại / Mã nhân viên</b> và <b class="text-slate-900">Mật khẩu</b> được cấp.</li>
+                        <li>Bấm nút <span class="bg-emerald-600 text-white font-bold px-2 py-0.5 rounded text-[10px]">ĐĂNG NHẬP HỆ THỐNG</span> để truy cập không gian làm việc.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SECTION 2: TỔNG QUAN -->
+            <section id="sec-2" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">2</div>
+                    <h3 class="font-black text-sm uppercase text-slate-900">Màn Hình Tổng Quan (Dashboard)</h3>
+                </div>
+                <div class="text-xs space-y-3 text-slate-600 leading-relaxed">
+                    <p>Màn hình tổng quan cung cấp các chỉ số thời gian thực giúp chủ bến bãi nắm bắt tình hình kinh doanh ngay lập tức:</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                            <span class="font-bold text-slate-900 block mb-0.5">📊 Chỉ số KPIs bến bãi</span>
+                            <p class="text-[11px] text-slate-500">Thống kê tổng xe, xe sẵn sàng, xe đang cho thuê và doanh thu tháng.</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                            <span class="font-bold text-slate-900 block mb-0.5">⏰ Lịch thu hồi & giao xe</span>
+                            <p class="text-[11px] text-slate-500">Hiển thị danh sách xe phải thu hồi hôm nay (hoặc quá hạn) và lịch giao xe mới để chủ động gọi điện cho khách.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: ĐỘI XE & BẢO DƯỠNG -->
+            <section id="sec-3" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">3</div>
+                    <h3 class="font-black text-sm uppercase text-slate-900">Quản Lý Đội Xe & Bảo Dưỡng Định Kỳ</h3>
+                </div>
+                <div class="text-xs space-y-2 text-slate-600 leading-relaxed">
+                    <ul class="list-disc pl-5 space-y-1.5 font-medium text-slate-700">
+                        <li><b>Quản lý đội xe:</b> Thêm mới xe, cập nhật biển số, số khung, số máy, định mức giá thuê theo giờ/ngày/tuần/tháng hoặc xóa xe khi ngừng khai thác.</li>
+                        <li><b>Cảnh báo kỹ thuật:</b> Hệ thống tự động theo dõi số Km vận hành (thay nhớt máy, nhớt láp) và lịch hạn bảo hiểm/đăng kiểm để nhắc nhở bảo dưỡng kịp thời.</li>
+                        <li><b>Phiếu bảo dưỡng:</b> Khi đưa xe đi sửa chữa, tạo phiếu bảo dưỡng để ghi nhận chi phí, hệ thống sẽ tự động sinh phiếu chi vào sổ quỹ tài chính.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SECTION 4: TẠO ĐƠN & GIAO XE -->
+            <section id="sec-4" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">4</div>
+                    <h3 class="font-black text-sm uppercase text-slate-900">Lập Đơn Thuê & Giao Xe (Checklist Thông Minh)</h3>
+                </div>
+                <div class="text-xs space-y-3 text-slate-600 leading-relaxed">
+                    <div class="space-y-2">
+                        <div class="p-3 bg-emerald-50/60 rounded-2xl border border-emerald-100 space-y-1">
+                            <span class="font-bold text-emerald-800 block">Bước 1: Lập đơn giữ xe</span>
+                            <p class="text-[11px] text-slate-600">Vào mục <b>Đơn xe</b> -> Bấm <b>"+ Tạo đơn"</b>, nhập SĐT khách, chọn xe khả dụng, thời gian nhận/trả và tiền cọc.</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
+                            <span class="font-bold text-slate-900 block">Bước 2: Thực hiện bàn giao xe thực tế</span>
+                            <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-600">
+                                <li><b>Quét QR Code trên xe:</b> Bấm <i>"Bật camera quét QR"</i> để quét mã định danh dán trên xe, giúp xác định chính xác giao đúng xe khi khách đặt cọc (Camera tự đóng khi quét xong).</li>
+                                <li><b>Quét mã CCCD:</b> Nhập số CCCD thủ công hoặc bấm <i>"Quét mã CCCD"</i> để dùng camera đọc mã vạch trên thẻ CCCD gắn chip.</li>
+                                <li><b>Chụp ảnh hiện trạng:</b> Chụp tối đa <b class="text-slate-900">3 hình ảnh</b> hiện trạng xe, hệ thống hiển thị ảnh xem trước trực quan để lưu làm bằng chứng.</li>
+                                <li><b>Chữ ký điện tử:</b> Cho khách hàng ký trực tiếp trên màn hình cảm ứng của thiết bị.</li>
+                                <li>Bấm <b>BÀN GIAO XE</b> để hoàn tất đưa xe vào trạng thái đang chạy.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: TRẢ XE & QUYẾT TOÁN -->
+            <section id="sec-5" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">5</div>
+                    <h3 class="font-black text-sm uppercase text-slate-900">Quyết Toán Trả Xe & Kết Thúc Hợp Đồng</h3>
+                </div>
+                <div class="text-xs space-y-2 text-slate-600 leading-relaxed">
+                    <ul class="list-disc pl-5 space-y-1.5 font-medium text-slate-700">
+                        <li>Khi khách trả xe, vào danh sách đơn đang chạy và bấm <b class="text-slate-900">"Nhận xe"</b>.</li>
+                        <li>Nhập <b>Odo nhận về thực tế</b>, hệ thống tự động tính toán phụ thu (thiếu xăng, quá giờ, trầy xước).</li>
+                        <li>Kiểm tra bảng quyết toán (tự động trừ tiền đặt cọc ban đầu), chọn hình thức thanh toán (Tiền mặt hoặc Chuyển khoản) và bấm <b class="text-slate-900">"Xác nhận trả xe & Kết thúc HĐ"</b>.</li>
+                        <li>Hệ thống tự động cập nhật Odo mới cho xe, đưa xe về trạng thái sẵn sàng và sinh phiếu thu/chi vào sổ quỹ.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SECTION 6: SỔ QUỸ & BÁO CÁO -->
+            <section id="sec-6" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">6</div>
+                    <h3 class="font-black text-sm uppercase text-slate-900">Sổ Quỹ Thu/Chi & Báo Cáo Kinh Doanh</h3>
+                </div>
+                <div class="text-xs space-y-2 text-slate-600 leading-relaxed">
+                    <ul class="list-disc pl-5 space-y-1.5 font-medium text-slate-700">
+                        <li><b>Sổ Quỹ Thu Chi:</b> Quản lý toàn bộ dòng tiền thu/chi bến bãi, hỗ trợ bộ lọc thông minh theo từ khóa, loại phiếu, hình thức thanh toán và khoảng ngày.</li>
+                        <li><b>Báo Cáo Nâng Cao:</b> Phân tích biểu đồ doanh thu, chi phí, lợi nhuận ròng, công suất khai thác đội xe, xếp hạng top xe và khách hàng VIP. Hỗ trợ xuất file báo cáo định dạng <b>PDF</b> nhanh chóng.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SUPPORT FOOTER -->
+            <section id="support" class="bg-slate-900 text-white p-6 rounded-3xl space-y-4 shadow-xl">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 bg-emerald-600 text-white rounded-2xl text-lg">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-sm tracking-tight">Hỗ Trợ Kỹ Thuật & Hợp Tác Phần Mềm</h3>
+                        <p class="text-[11px] text-slate-400">Đội ngũ kỹ thuật luôn sẵn sàng hỗ trợ 24/7</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2">
+                    <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700/60 flex items-center gap-3">
+                        <i class="fa-solid fa-phone-volume text-emerald-400 text-base"></i>
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase block font-bold">Hotline hỗ trợ</span>
+                            <b class="text-white font-mono text-sm">0906.255.788</b> (Mr Bảo)
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700/60 flex items-center gap-3">
+                        <i class="fa-solid fa-globe text-emerald-400 text-base"></i>
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase block font-bold">Website chính thức</span>
+                            <a href="https://homestechjsc.vn" target="_blank" class="text-emerald-400 font-bold hover:underline">homestechjsc.vn</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-400 space-y-1">
+        <p>Bản quyền phát triển thuộc về <b class="text-slate-700">Homestech JSC</b></p>
+        <p class="text-[11px]">MotorEnt System - Giải pháp quản lý thuê xe chuyên nghiệp</p>
+    </footer>
+
+</body>
+</html>
