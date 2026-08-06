@@ -16,6 +16,7 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
 // Local State Engine
+
 let localCarsData = {};
 let localBookingsData = {};
 let localCustomersData = {};
@@ -727,10 +728,10 @@ function renderCarCards() {
 
         if (st === 'available') {
             statusBadge = '<span class="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100">🟢 Sẵn sàng</span>';
-            maintBtn = `<button type="button" onclick="window.toggleMaintenance('${carId}', 'available')" class="text-[10px] text-rose-600 hover:bg-rose-50 border border-rose-200 font-bold px-2 py-1 rounded-lg transition flex items-center gap-1"><i class="fa-solid fa-wrench"></i> Bảo trì</button>`;
+            maintBtn = `<button type="button" onclick="window.toggleMaintenance('${carId}', 'available')" class="text-[10px] text-rose-600 hover:bg-rose-50 border border-rose-200 font-bold px-2 py-1 rounded-lg transition flex items-center gap-1"><i class="fa-solid fa-wrench"></i> Bảo dưỡng</button>`;
         } else if (st === 'rented') {
             statusBadge = '<span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-100">🟠 Đang thuê</span>';
-            maintBtn = `<button type="button" disabled class="text-[10px] text-slate-300 border border-slate-100 font-bold px-2 py-1 rounded-lg cursor-not-allowed flex items-center gap-1"><i class="fa-solid fa-ban"></i> Bảo trì</button>`;
+            maintBtn = `<button type="button" disabled class="text-[10px] text-slate-300 border border-slate-100 font-bold px-2 py-1 rounded-lg cursor-not-allowed flex items-center gap-1"><i class="fa-solid fa-ban"></i> Bảo dưỡng</button>`;
         } else {
             statusBadge = '<span class="bg-rose-50 text-rose-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-100">🔴 Bảo dưỡng</span>';
             maintBtn = `<button type="button" onclick="window.toggleMaintenance('${carId}', 'maintenance')" class="text-[10px] bg-rose-600 text-white font-bold px-2 py-1 rounded-lg transition shadow-sm flex items-center gap-1"><i class="fa-solid fa-lock-open"></i> Mở khóa</button>`;
@@ -760,11 +761,11 @@ function renderCarCards() {
 
 window.toggleMaintenance = function(carId, currentStatus) {
     const nextStatus = currentStatus === 'maintenance' ? 'available' : 'maintenance';
-    const msg = currentStatus === 'maintenance' ? `Mở khóa xe ${carId} đưa về trạng thái sẵn sàng?` : `Khóa xe ${carId} để tiến hành bảo trì?`;
+    const msg = currentStatus === 'maintenance' ? `Mở khóa xe ${carId} đưa về trạng thái sẵn sàng?` : `Khóa xe ${carId} để tiến hành bảo dưỡng?`;
     
     if (confirm(msg)) {
         update(ref(db, `/cars/${carId}`), { status: nextStatus }).then(() => {
-            alert(nextStatus === 'maintenance' ? `Đã khóa xe ${carId} bảo trì!` : `Đã mở khóa xe ${carId}!`);
+            alert(nextStatus === 'maintenance' ? `Đã khóa xe ${carId} bảo dưỡng!` : `Đã mở khóa xe ${carId}!`);
         });
     }
 };
