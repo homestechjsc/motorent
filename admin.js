@@ -25,13 +25,14 @@ let localStaffData = {};
 let localSettingsData = {};
 let localAuditLogsData = {};
 let currentLoggedUser = null;
-
+let html5QrCodeScanner = null;
 let activeBaseAmount = 0;
 let activeDepositAmount = 0;
 let dispatchSigPadInstance = null;
 let revenueChartInstance = null;
 let statusChartInstance = null;
 let currentMaintFilter = 'ALL';
+let uploadedDispatchImages = [];
 
 // ==========================================
 // 1. REALTIME SYNC ENGINE
@@ -1755,6 +1756,9 @@ window.dispatchCarToCustomer = function(bookingId) {
     
     document.getElementById('dispatch-booking-id').value = bookingId;
     document.getElementById('dispatch-customer-cccd').value = bk.customer_id && !bk.customer_id.includes('CHUA_NHAP') ? bk.customer_id : '';
+    document.getElementById('qr-result-text').innerText = "Đang chờ quét...";
+    document.getElementById('dispatch-photo-preview').innerHTML = '<span class="col-span-4 text-[10px] text-slate-400 text-center italic">Chưa có ảnh chụp nào được chọn.</span>';
+    
     document.getElementById('dispatch-modal')?.classList.remove('hidden');
 
     setTimeout(() => {
@@ -1764,15 +1768,48 @@ window.dispatchCarToCustomer = function(bookingId) {
             canvas.height = canvas.offsetHeight;
             dispatchSigPadInstance = new SignaturePad(canvas);
         }
-        try {
-            const scanner = new Html5QrcodeScanner("qr-reader", { fps: 10, qrbox: 120 });
-            scanner.render((text) => {
-                document.getElementById('qr-result-text').innerText = `✅ XE: ${text}`;
-            }, () => {});
-        } catch(e){}
+        
+        // Khởi động bộ quét QR an toàn
+        startQrScanner();
     }, 300);
 };
 
+function startQrScanner() {
+    try {
+        if (html5QrCodeScanner) {
+            html5QrCodeScanner.clear().catch(() => {});
+        }
+        html5QrCodeScanner = new Html5Qrcode("qr-reader");
+        html5QrCodeScanner.start(
+            { facingMode: "environment" }, 
+            { fps: 10, qrbox: { width: 200, height: 200 } },
+            (decodedText) => {
+                document.getElementById('qr-result-text').innerText = `✅ XE: ${decodedText}`;
+                // Tự động gán biển số nếu quét đúng mã QR của xe
+                if(localCarsData[decodedText]) {
+                    // Nếu cần khớp mã xe
+                }
+            },
+            (errorMessage) => { /* Bỏ qua lỗi khung hình quét liên tục */ }
+        ).catch(err => {
+            console.warn("Không mở được Camera QR:", err);
+            document.getElementById('qr-result-text').innerText = "⚠️ Không thể bật Camera quét";
+        });
+    } catch(e) {
+        console.error("Lỗi khởi tạo QR:", e);
+    }
+}
+
+window.restartQrScanner = function() {
+    startQrScanner();
+};
+
+window.closeDispatchModal = function() {
+    if (html5QrCodeScanner) {
+        html5QrCodeScanner.clear().catch(() => {});
+    }
+    document.getElementById('dispatch-modal')?.classList.add('hidden');
+};
 window.closeDispatchModal = function() {
     document.getElementById('dispatch-modal')?.classList.add('hidden');
 };
@@ -1949,14 +1986,19 @@ document.getElementById('dispatch-form')?.addEventListener('submit', function(e)
     }
 
     const carId = bk.car_id;
+    
+    // Lấy dữ liệu chữ ký từ SignaturePad
+    const signatureData = dispatchSigPadInstance && !dispatchSigPadInstance.isEmpty() ? dispatchSigPadInstance.toDataURL() : '';
 
     // Chuẩn bị dữ liệu cập nhật đồng thời lên Firebase
     const updates = {};
     
-    // 1. Cập nhật trạng thái đơn thành 'active' (đang chạy) và lưu CCCD + Odo giao
+    // 1. Cập nhật trạng thái đơn thành 'active' (đang chạy), lưu CCCD, Odo, ảnh chụp và chữ ký
     updates[`/bookings/${id}/customer_id`] = cccd;
     updates[`/bookings/${id}/status`] = 'active';
     updates[`/bookings/${id}/start_odometer`] = startKm;
+    updates[`/bookings/${id}/dispatch_photos`] = uploadedDispatchImages || []; // Lưu mảng hình ảnh xem trước
+    updates[`/bookings/${id}/customer_signature`] = signatureData; // Lưu chữ ký
 
     // 2. Cập nhật trạng thái xe thành 'rented' (đang thuê) để quản lý đội xe đồng bộ
     if (carId) {
@@ -1966,21 +2008,20 @@ document.getElementById('dispatch-form')?.addEventListener('submit', function(e)
 
     update(ref(db), updates).then(() => { 
         // Ghi nhận nhật ký thay đổi hệ thống
-        recordAuditLog("UPDATE", id, `Bàn giao xe ${carId} cho hợp đồng ${id} (CCCD: ${cccd})`);
+        recordAuditLog("UPDATE", id, `Bàn giao xe ${carId} cho hợp đồng ${id} (CCCD: ${cccd}, Số ảnh: ${uploadedDispatchImages ? uploadedDispatchImages.length : 0})`);
 
         // Gửi thông báo qua Telegram Bot (nếu được bật)
-        const tgMsg = `🗝️ <b>BÀN GIAO XE THÀNH CÔNG [${id}]</b>\n🛵 Xe: <b>${carId}</b>\n👤 CCCD: <b>${cccd}</b>\n🏁 Odo giao: <b>${startKm} Km</b>`;
+        const tgMsg = `🗝️ <b>BÀN GIAO XE THÀNH CÔNG [${id}]</b>\n🛵 Xe: <b>${carId}</b>\n👤 CCCD: <b>${cccd}</b>\n🏁 Odo giao: <b>${startKm} Km</b>\n📸 Hình ảnh hiện trạng: <b>${uploadedDispatchImages ? uploadedDispatchImages.length : 0} ảnh</b>`;
         if (localSettingsData.notify_dispatch !== false) {
             window.sendTelegramNotification(tgMsg);
         }
 
-        alert("Bàn giao xe thành công! Đơn hàng đã chuyển sang trạng thái đang chạy."); 
+        alert("Bàn giao xe thành công! Đơn hàng đã chuyển sang trạng thái đang chạy và lưu đầy đủ thông tin hình ảnh."); 
         window.closeDispatchModal(); 
     }).catch(err => {
         alert("Lỗi khi bàn giao xe: " + err.message);
     });
 });
-
 window.handleLogout = function() {
     if (confirm("Bạn có chắc chắn muốn đăng xuất khỏi ứng dụng?")) {
         localStorage.removeItem('ht_rental_logged_user');
@@ -2205,3 +2246,33 @@ document.getElementById('maintenance-form')?.addEventListener('submit', function
         alert("Lỗi khi lưu bảo dưỡng: " + err.message);
     });
 });
+
+window.handleDispatchPhotosSelected = function(event) {
+    const files = event.target.files;
+    const previewContainer = document.getElementById('dispatch-photo-preview');
+    if (!previewContainer) return;
+    
+    previewContainer.innerHTML = '';
+    uploadedDispatchImages = [];
+
+    if (files.length === 0) {
+        previewContainer.innerHTML = '<span class="col-span-4 text-[10px] text-slate-400 text-center italic">Chưa có ảnh chụp nào được chọn.</span>';
+        return;
+    }
+
+    Array.from(files).forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const base64Data = e.target.result;
+            uploadedDispatchImages.push(base64Data);
+
+            // Render khung hình ảnh xem trước thu nhỏ
+            previewContainer.innerHTML += `
+                <div class="relative rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-100 shadow-sm">
+                    <img src="${base64Data}" class="w-full h-full object-cover" alt="Ảnh bàn giao ${index + 1}">
+                    <span class="absolute bottom-0 inset-x-0 bg-slate-950/60 text-white text-[8px] text-center font-bold py-0.5">Ảnh ${index + 1}</span>
+                </div>`;
+        };
+        reader.readAsDataURL(file);
+    });
+};
