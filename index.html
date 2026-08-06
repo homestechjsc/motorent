@@ -745,34 +745,43 @@
                 <input type="hidden" id="dispatch-booking-id">
 
                 <div class="bg-slate-50 border border-slate-200 p-3 rounded-2xl space-y-2">
-                    <label class="font-bold flex justify-between text-slate-700">
-                        <span>1. Quét QR Code trên xe</span>
-                        <span id="qr-result-text" class="text-emerald-600">Chưa quét</span>
-                    </label>
-                    <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-200 min-h-[140px]"></div>
-                </div>
+    <label class="font-bold flex justify-between text-slate-700">
+        <span>1. Quét QR Code trên xe</span>
+        <span id="qr-result-text" class="text-emerald-600 font-mono">Chưa quét</span>
+    </label>
+    <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-200 min-h-[140px]"></div>
+    <button type="button" onclick="restartQrScanner()" class="w-full py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-[11px] font-bold transition">Khởi động lại camera quét QR</button>
+</div>
 
                 <div>
                     <label class="font-bold text-rose-600 block mb-1">2. Số CCCD / CMND (*)</label>
                     <input type="text" id="dispatch-customer-cccd" required placeholder="Bắt buộc nhập số CCCD..." class="w-full p-2.5 bg-slate-50 border-2 border-rose-200 rounded-xl font-bold text-slate-900">
                 </div>
 
-                <div class="border border-slate-200 p-3 rounded-2xl space-y-2">
-                    <label class="font-bold block text-slate-700">3. Checklist & Chụp ảnh 8 góc xe</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <span class="text-slate-400">Km giao</span>
-                            <input type="number" id="dispatch-km" value="0" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
-                        </div>
-                        <div>
-                            <span class="text-slate-400">Xăng còn (%)</span>
-                            <input type="number" id="dispatch-fuel" value="80" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
-                        </div>
-                    </div>
-                    <input type="file" id="dispatch-photos" accept="image/*" multiple capture="environment" class="hidden" onchange="previewDispatchPhotos(event)">
-                    <button type="button" onclick="document.getElementById('dispatch-photos').click()" class="w-full py-2.5 bg-slate-900 border border-slate-800 text-white font-semibold rounded-xl"><i class="fa-solid fa-camera mr-1"></i> Chụp ảnh bàn giao xe (8 góc)</button>
-                    <div id="dispatch-photo-preview" class="grid grid-cols-4 gap-1.5"></div>
-                </div>
+                <!-- Phần Chụp ảnh 8 góc & Hiển thị ảnh xem trước trước khi bàn giao -->
+<div class="border border-slate-200 p-3 rounded-2xl space-y-2">
+    <label class="font-bold block text-slate-700">3. Checklist & Chụp ảnh hiện trạng xe</label>
+    <div class="grid grid-cols-2 gap-2">
+        <div>
+            <span class="text-slate-400">Km giao</span>
+            <input type="number" id="dispatch-km" value="0" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+        </div>
+        <div>
+            <span class="text-slate-400">Xăng còn (%)</span>
+            <input type="number" id="dispatch-fuel" value="80" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+        </div>
+    </div>
+    
+    <input type="file" id="dispatch-photos" accept="image/*" multiple capture="environment" class="hidden" onchange="handleDispatchPhotosSelected(event)">
+    <button type="button" onclick="document.getElementById('dispatch-photos').click()" class="w-full py-2.5 bg-slate-900 border border-slate-800 text-white font-semibold rounded-xl active:scale-95 transition">
+        <i class="fa-solid fa-camera mr-1"></i> Chụp / Chọn ảnh bàn giao xe
+    </button>
+    
+    <!-- Khu vực hiển thị hình ảnh xem trước trước khi bàn giao -->
+    <div id="dispatch-photo-preview" class="grid grid-cols-4 gap-1.5 pt-1">
+        <span class="col-span-4 text-[10px] text-slate-400 text-center italic">Chưa có ảnh chụp nào được chọn.</span>
+    </div>
+</div>
 
                 <div class="border border-slate-200 p-3 rounded-2xl space-y-2">
                     <div class="flex justify-between">
