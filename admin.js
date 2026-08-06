@@ -2112,7 +2112,34 @@ document.addEventListener('input', function(e) {
         e.target.value = formatMoneyString(e.target.value);
     }
 });
-
+// ==========================================
+// TÍNH NĂNG KÉO XUỐNG ĐỂ LÀM MỚI (PULL-TO-REFRESH)
+// ==========================================
+document.addEventListener('DOMContentLoaded', function() {
+    PullToRefresh.init({
+        mainElement: 'body',
+        // Nội dung hiển thị khi kéo
+        instructionsPullToRefresh: 'Kéo xuống để làm mới ứng dụng...',
+        instructionsReleaseToRefresh: 'Thả tay để tải lại dữ liệu...',
+        instructionsRefreshing: 'Đang cập nhật dữ liệu mới...',
+        colorTheme: 'light',
+        bg: '#10b981', // Màu nền nhận diện thương hiệu (Emerald)
+        iconColor: '#ffffff',
+        textColor: '#ffffff',
+        distThreshold: 60, // Khoảng cách kéo tối thiểu để kích hoạt
+        onRefresh() {
+            return new Promise((resolve) => {
+                // Thực hiện đồng bộ lại dữ liệu hoặc tải lại trang
+                if (typeof initRealtimeSync === 'function') {
+                    initRealtimeSync();
+                }
+                setTimeout(() => {
+                    resolve();
+                }, 1000); // Giả lập độ trễ mượt mà 1 giây rồi ẩn thanh loading
+            });
+        }
+    });
+});
 // Khởi tạo kiểm tra Auth
 setTimeout(() => {
     checkAuthSession();
