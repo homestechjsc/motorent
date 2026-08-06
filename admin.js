@@ -27,6 +27,7 @@ let localSettingsData = {};
 let localAuditLogsData = {};
 let currentLoggedUser = null;
 let html5QrCodeScanner = null;
+let cccdHtml5QrCode = null;
 let activeBaseAmount = 0;
 let activeDepositAmount = 0;
 let dispatchSigPadInstance = null;
@@ -1791,57 +1792,71 @@ window.toggleQrScanner = function() {
     if (!readerDiv) return;
 
     if (readerDiv.classList.contains('hidden')) {
-        // Mở camera
         readerDiv.classList.remove('hidden');
         if (stopBtn) stopBtn.classList.remove('hidden');
-        if (toggleBtn) toggleBtn.innerText = "Đang quét...";
+        if (toggleBtn) {
+            toggleBtn.innerText = "Đang mở camera...";
+            toggleBtn.disabled = true;
+        }
 
         try {
             if (html5QrCodeScanner) {
                 html5QrCodeScanner.clear().catch(() => {});
             }
             html5QrCodeScanner = new Html5Qrcode("qr-reader");
+            
+            // Tăng kích thước qrbox lên 250x250 để camera dễ bắt nét mã QR hơn
             html5QrCodeScanner.start(
                 { facingMode: "environment" }, 
-                { fps: 10, qrbox: { width: 200, height: 200 } },
+                { fps: 15, qrbox: { width: 250, height: 250 } },
                 (decodedText) => {
                     document.getElementById('qr-result-text').innerText = `✅ XE: ${decodedText}`;
-                    // Tự động tắt camera sau khi quét thành công
+                    // Tự động đóng camera ngay sau khi quét thành công
                     stopQrScanner();
                 },
                 (errorMessage) => { /* Bỏ qua lỗi khung hình liên tục */ }
-            ).catch(err => {
+            ).then(() => {
+                if (toggleBtn) {
+                    toggleBtn.innerText = "Bật camera quét QR";
+                    toggleBtn.disabled = false;
+                }
+            }).catch(err => {
                 console.warn("Không mở được Camera QR:", err);
                 document.getElementById('qr-result-text').innerText = "⚠️ Không thể bật Camera";
-                readerDiv.classList.add('hidden');
-                if (stopBtn) stopBtn.classList.add('hidden');
-                if (toggleBtn) toggleBtn.innerText = "Bật camera quét QR";
+                stopQrScanner();
             });
         } catch(e) {
             console.error("Lỗi khởi tạo QR:", e);
+            stopQrScanner();
         }
+    } else {
+        stopQrScanner();
     }
 };
 
-// Hàm đóng / tắt máy quét thủ công
+// Hàm đóng / tắt máy quét QR xe an toàn
 window.stopQrScanner = function() {
     const readerDiv = document.getElementById('qr-reader');
     const stopBtn = document.getElementById('qr-stop-btn');
     const toggleBtn = document.getElementById('qr-toggle-btn');
 
     if (html5QrCodeScanner) {
-        html5QrCodeScanner.clear().catch(() => {});
-        html5QrCodeScanner = null;
+        html5QrCodeScanner.stop().then(() => {
+            html5QrCodeScanner.clear();
+            html5QrCodeScanner = null;
+        }).catch(() => {
+            html5QrCodeScanner = null;
+        });
     }
 
     if (readerDiv) readerDiv.classList.add('hidden');
     if (stopBtn) stopBtn.classList.add('hidden');
     if (toggleBtn) {
-        toggleBtn.innerText = "Bật lại camera quét QR";
-        toggleBtn.className = "w-full py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5";
+        toggleBtn.innerText = "Bật camera quét QR";
+        toggleBtn.disabled = false;
+        toggleBtn.className = "w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5";
     }
 };
-
 // Đảm bảo khi đóng modal giao xe thì camera cũng tắt hẳn để giải phóng tài nguyên
 const originalCloseDispatch = window.closeDispatchModal;
 window.closeDispatchModal = function() {
@@ -2347,16 +2362,16 @@ window.toggleCccdScanner = function() {
                 cccdHtml5QrCode.clear().catch(() => {});
             }
             cccdHtml5QrCode = new Html5Qrcode("cccd-reader");
+            
+            // Cấu hình khung quét mã vạch / QR trên thẻ CCCD
             cccdHtml5QrCode.start(
                 { facingMode: "environment" }, 
-                { fps: 10, qrbox: { width: 250, height: 100 } },
+                { fps: 15, qrbox: { width: 280, height: 120 } },
                 (decodedText) => {
-                    // Mã QR trên CCCD gắn chip thường chứa chuỗi định dạng: SốCCCD|HọTên|... hoặc là dãy số CCCD
-                    // Xử lý bóc tách số CCCD (thường là 12 chữ số đầu tiên hoặc toàn bộ chuỗi nếu là dãy số)
                     let extractedCccd = decodedText.trim();
                     if (decodedText.includes('|')) {
                         const parts = decodedText.split('|');
-                        extractedCccd = parts[0].trim(); // Phần đầu tiên của mã QR CCCD là số định danh
+                        extractedCccd = parts[0].trim(); // Lấy số định danh ở đoạn đầu mã QR CCCD
                     }
 
                     document.getElementById('dispatch-customer-cccd').value = extractedCccd;
@@ -2366,7 +2381,7 @@ window.toggleCccdScanner = function() {
                 (errorMessage) => { /* Bỏ qua lỗi khung hình */ }
             ).catch(err => {
                 console.warn("Không mở được camera quét CCCD:", err);
-                alert("Không thể khởi động camera quét!");
+                alert("Không thể khởi động camera quét CCCD! Vui lòng kiểm tra quyền truy cập camera.");
                 container.classList.add('hidden');
             });
         } catch(e) {
@@ -2380,15 +2395,20 @@ window.toggleCccdScanner = function() {
 window.stopCccdScanner = function() {
     const container = document.getElementById('cccd-scanner-container');
     if (cccdHtml5QrCode) {
-        cccdHtml5QrCode.clear().catch(() => {});
-        cccdHtml5QrCode = null;
+        cccdHtml5QrCode.stop().then(() => {
+            cccdHtml5QrCode.clear();
+            cccdHtml5QrCode = null;
+        }).catch(() => {
+            cccdHtml5QrCode = null;
+        });
     }
     if (container) container.classList.add('hidden');
 };
 
-// Đảm bảo khi đóng modal giao xe thì camera CCCD cũng được tắt
+// Đảm bảo khi đóng modal giao xe thì toàn bộ camera (QR xe & CCCD) đều được tắt sạch
 const baseCloseDispatchModal = window.closeDispatchModal;
 window.closeDispatchModal = function() {
+    stopQrScanner();
     stopCccdScanner();
     if (typeof baseCloseDispatchModal === 'function') {
         baseCloseDispatchModal();
