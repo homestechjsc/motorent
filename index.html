@@ -1136,43 +1136,31 @@
 
     <!-- MODAL THÊM / SỬA NHÂN VIÊN -->
     <div id="staff-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
-        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 shadow-2xl border border-slate-200">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-                <h3 id="staff-modal-title" class="font-bold text-sm text-slate-900">Tạo tài khoản nhân viên mới</h3>
-                <button type="button" onclick="closeStaffModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm">&times;</button>
+    <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 shadow-2xl border border-slate-200">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+            <h3 id="staff-modal-title" class="font-bold text-sm text-slate-900">Tạo tài khoản nhân viên mới</h3>
+            <button type="button" onclick="closeStaffModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm">&times;</button>
+        </div>
+
+        <form id="staff-form" class="space-y-3 text-xs">
+            <input type="hidden" id="staff-edit-mode" value="ADD">
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="font-semibold text-slate-700">SĐT đăng nhập (*)</label>
+                    <input type="text" id="staff-phone" required placeholder="0988xxx..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900">
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700">Họ và tên (*)</label>
+                    <input type="text" id="staff-fullname" required placeholder="Nguyễn Văn A" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                </div>
             </div>
 
-            <form id="staff-form" class="space-y-3 text-xs">
-                <input type="hidden" id="staff-edit-mode" value="ADD">
-
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="font-semibold text-slate-700">SĐT đăng nhập (*)</label>
-                        <input type="text" id="staff-phone" required placeholder="0988xxx..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900">
-                    </div>
-                    <div>
-                        <label class="font-semibold text-slate-700">Họ và tên (*)</label>
-                        <input type="text" id="staff-fullname" required placeholder="Nguyễn Văn A" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
-                    </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="font-semibold text-slate-700">Mật khẩu (*)</label>
+                    <input type="password" id="staff-password" required placeholder="******" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900">
                 </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="font-semibold text-slate-700">Mật khẩu (*)</label>
-                        <input type="password" id="staff-password" required placeholder="******" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900">
-                    </div>
-                    <div>
-                        <label class="font-semibold text-slate-700">Vai trò (*)</label>
-                        <select id="staff-role" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
-                            <option value="ADMIN">Admin (Toàn quyền)</option>
-                            <option value="MANAGER">Quản lý bến bãi</option>
-                            <option value="ACCOUNTANT">Kế toán</option>
-                            <option value="DISPATCHER">Giao / Trả xe</option>
-                            <option value="SALE">Sale kinh doanh</option>
-                        </select>
-                    </div>
-                </div>
-
                 <div>
                     <label class="font-semibold text-slate-700">Trạng thái</label>
                     <select id="staff-status" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
@@ -1180,18 +1168,57 @@
                         <option value="LOCKED">🔴 Đã khóa tài khoản</option>
                     </select>
                 </div>
+            </div>
 
-                <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
-                    <span class="font-bold text-[10px] text-slate-500 uppercase block">Quyền hạn áp dụng:</span>
-                    <div id="role-permission-preview" class="text-[11px] text-slate-600 font-medium"></div>
+            <!-- KHỐI CHỌN QUYỀN CHI TIẾT BẰNG CHECKBOX -->
+            <div class="space-y-2 border border-slate-200 p-3 rounded-2xl bg-slate-50">
+                <label class="font-bold text-slate-700 block text-xs uppercase tracking-wider">Phân Quyền Truy Cập Chi Tiết</label>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                        <input type="checkbox" name="staff-perm" value="dashboard" class="w-4 h-4 text-emerald-600 rounded">
+                        <span>Tổng quan</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                        <input type="checkbox" name="staff-perm" value="cars" class="w-4 h-4 text-emerald-600 rounded">
+                        <span>Đội xe</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                        <input type="checkbox" name="staff-perm" value="bookings" class="w-4 h-4 text-emerald-600 rounded">
+                        <span>Đơn xe & Giao trả</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                        <input type="checkbox" name="staff-perm" value="customers" class="w-4 h-4 text-emerald-600 rounded">
+                        <span>Khách hàng</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                        <input type="checkbox" name="staff-perm" value="maintenance" class="w-4 h-4 text-emerald-600 rounded">
+                        <span>Bảo dưỡng</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                        <input type="checkbox" name="staff-perm" value="finance" class="w-4 h-4 text-emerald-600 rounded text-rose-600">
+                        <span class="font-bold text-rose-600">Thu chi (Sổ quỹ)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                        <input type="checkbox" name="staff-perm" value="reports" class="w-4 h-4 text-emerald-600 rounded text-rose-600">
+                        <span class="font-bold text-rose-600">Báo cáo doanh thu</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                        <input type="checkbox" name="staff-perm" value="staff" class="w-4 h-4 text-emerald-600 rounded text-rose-600">
+                        <span class="font-bold text-rose-600">Quản lý nhân viên</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer col-span-2">
+                        <input type="checkbox" name="staff-perm" value="settings" class="w-4 h-4 text-emerald-600 rounded text-rose-600">
+                        <span class="font-bold text-rose-600">Cài đặt hệ thống & Telegram Bot</span>
+                    </label>
                 </div>
+            </div>
 
-                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl text-xs shadow-lg transition">
-                    LƯU TÀI KHOẢN NHÂN VIÊN
-                </button>
-            </form>
-        </div>
+            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl text-xs shadow-lg transition">
+                LƯU TÀI KHOẢN NHÂN VIÊN
+            </button>
+        </form>
     </div>
+</div>
 
     <!-- MODAL PHIẾU BẢO DƯỠNG -->
     <div id="maintenance-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
