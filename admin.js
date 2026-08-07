@@ -138,6 +138,22 @@ window.selectSubTab = function(tabName) {
 };
 
 window.switchTab = function(tabName) {
+    const role = window.currentUserRole || 'DISPATCHER'; // Lấy vai trò hiện tại của tài khoản
+    const permissions = window.currentUserPermissions || []; // Lấy danh sách các quyền đã tích chọn của nhân viên này
+
+    // Nếu không phải là ADMIN tối cao, tiến hành kiểm tra quyền hạn chi tiết
+    if (role !== 'ADMIN') {
+        // Danh sách các tab phụ thuộc vào checkbox quyền
+        const restrictedTabs = ['dashboard', 'cars', 'bookings', 'finance', 'customers', 'maintenance', 'reports', 'history', 'staff', 'settings', 'license'];
+        
+        // Nếu tab người dùng muốn vào nằm trong danh sách kiểm tra và nhân viên không có quyền đó
+        if (restrictedTabs.includes(tabName) && !permissions.includes(tabName)) {
+            alert("⚠️ Bạn không có quyền truy cập vào chức năng này theo phân quyền của tài khoản!");
+            return; // Dừng lại, chặn không cho chuyển tab
+        }
+    }
+
+    // --- Giữ nguyên logic chuyển tab giao diện của bạn bên dưới ---
     document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
     document.getElementById(`tab-content-${tabName}`)?.classList.add('active');
 
@@ -146,17 +162,17 @@ window.switchTab = function(tabName) {
         const btn = document.getElementById(`nav-${t}`);
         if(btn) {
             btn.className = (t === tabName) 
-                ? "flex flex-col items-center gap-0.5 text-emerald-600 font-bold" 
-                : "flex flex-col items-center gap-0.5 text-slate-400 font-semibold";
+                ? "flex flex-col items-center gap-1 text-emerald-600 font-bold" 
+                : "flex flex-col items-center gap-1 text-slate-400 font-semibold";
         }
     });
 
     const moreBtn = document.getElementById('nav-more');
     if (moreBtn) {
         if (!primaryTabs.includes(tabName)) {
-            moreBtn.className = "flex flex-col items-center gap-0.5 text-emerald-600 font-bold";
+            moreBtn.className = "flex flex-col items-center gap-1 text-emerald-600 font-bold";
         } else {
-            moreBtn.className = "flex flex-col items-center gap-0.5 text-slate-400 font-semibold";
+            moreBtn.className = "flex flex-col items-center gap-1 text-slate-400 font-semibold";
         }
     }
 };
@@ -1543,43 +1559,62 @@ function renderStaffCards() {
     if (!container) return; container.innerHTML = '';
     const keyword = document.getElementById('staff-search-input')?.value.trim().toLowerCase() || '';
 
+    // Danh sách nhãn tiếng Việt cho các quyền dạng checkbox
+    const permLabels = {
+        dashboard: "Tổng quan",
+        cars: "Đội xe",
+        bookings: "Đơn xe",
+        customers: "Khách hàng",
+        maintenance: "Bảo dưỡng",
+        finance: "Thu chi",
+        reports: "Báo cáo",
+        staff: "Nhân viên",
+        settings: "Cài đặt"
+    };
+
     Object.keys(localStaffData).forEach(phone => {
         const stf = localStaffData[phone];
         
         if (keyword !== '' && 
             !phone.toLowerCase().includes(keyword) && 
-            !(stf.fullname || '').toLowerCase().includes(keyword) && 
-            !(stf.role || '').toLowerCase().includes(keyword)) {
+            !(stf.fullname || '').toLowerCase().includes(keyword)) {
             return;
         }
-
-        const roleBadges = {
-            ADMIN: '<span class="bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded text-[10px]">👑 Admin</span>',
-            MANAGER: '<span class="bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded text-[10px]">👔 Quản lý</span>',
-            ACCOUNTANT: '<span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[10px]">💰 Kế toán</span>',
-            DISPATCHER: '<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[10px]">🛵 Giao / Trả xe</span>',
-            SALE: '<span class="bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded text-[10px]">📈 Sale</span>'
-        };
 
         const statusBadge = stf.status === 'LOCKED' ? 
             '<span class="bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded text-[10px]">🔴 Đã khóa</span>' :
             '<span class="bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.5 rounded text-[10px]">🟢 Hoạt động</span>';
 
+        // Render các huy hiệu quyền hạn từ mảng permissions đã lưu
+        let permsHTML = '';
+        const staffPerms = stf.permissions || [];
+        if (staffPerms.length > 0) {
+            staffPerms.forEach(p => {
+                const labelName = permLabels[p] || p;
+                permsHTML += `<span class="bg-slate-100 text-slate-700 text-[9px] font-semibold px-1.5 py-0.5 rounded">${labelName}</span>`;
+            });
+        } else {
+            permsHTML = `<span class="text-[9px] text-rose-500 italic">Chưa được cấp quyền nào</span>`;
+        }
+
         container.innerHTML += `
             <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm space-y-2">
                 <div class="flex justify-between items-start border-b border-slate-50 pb-2">
-                    <div>
+                    <div class="space-y-1">
                         <div class="flex items-center gap-2">
                             <h5 class="font-bold text-xs text-slate-900">${stf.fullname}</h5>
-                            ${roleBadges[stf.role] || roleBadges['DISPATCHER']}
                             ${statusBadge}
                         </div>
-                        <p class="text-[10px] font-mono text-slate-400 mt-0.5">SĐT: ${phone}</p>
+                        <p class="text-[10px] font-mono text-slate-400">SĐT: ${phone}</p>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button type="button" onclick="editStaffData('${phone}')" class="w-7 h-7 bg-slate-50 text-slate-600 hover:text-emerald-600 rounded-lg flex items-center justify-center text-xs" title="Sửa vai trò / Mật khẩu"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" onclick="editStaffData('${phone}')" class="w-7 h-7 bg-slate-50 text-slate-600 hover:text-emerald-600 rounded-lg flex items-center justify-center text-xs" title="Sửa quyền / Mật khẩu"><i class="fa-solid fa-pen"></i></button>
                         <button type="button" onclick="deleteStaffData('${phone}')" class="w-7 h-7 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center text-xs" title="Xóa tài khoản"><i class="fa-solid fa-trash"></i></button>
                     </div>
+                </div>
+                <div class="flex flex-wrap gap-1 pt-1">
+                    <span class="text-[9px] font-bold text-slate-400 uppercase self-center mr-1">Quyền:</span>
+                    ${permsHTML}
                 </div>
             </div>`;
     });
@@ -1597,24 +1632,6 @@ window.openAddStaffModal = function() {
     const phoneInput = document.getElementById('staff-phone');
     if (phoneInput) phoneInput.disabled = false;
     document.getElementById('staff-modal-title').innerText = "Thêm tài khoản nhân viên mới";
-    updateRolePermissionPreview();
-    document.getElementById('staff-modal')?.classList.remove('hidden');
-};
-
-window.editStaffData = function(phone) {
-    const stf = localStaffData[phone];
-    if(!stf) return;
-
-    document.getElementById('staff-edit-mode').value = 'EDIT';
-    const phoneInput = document.getElementById('staff-phone');
-    if (phoneInput) { phoneInput.value = phone; phoneInput.disabled = true; }
-
-    document.getElementById('staff-fullname').value = stf.fullname || '';
-    document.getElementById('staff-password').value = stf.password || '';
-    document.getElementById('staff-role').value = stf.role || 'DISPATCHER';
-    document.getElementById('staff-status').value = stf.status || 'ACTIVE';
-
-    document.getElementById('staff-modal-title').innerText = "Chỉnh sửa nhân viên: " + phone;
     updateRolePermissionPreview();
     document.getElementById('staff-modal')?.classList.remove('hidden');
 };
@@ -1644,20 +1661,53 @@ function updateRolePermissionPreview() {
 document.getElementById('staff-form')?.addEventListener('submit', function(e) {
     e.preventDefault();
     const phone = document.getElementById('staff-phone').value.trim();
+    const fullname = document.getElementById('staff-fullname').value.trim();
+    const password = document.getElementById('staff-password').value.trim();
+    const status = document.getElementById('staff-status').value;
 
-    const data = {
-        fullname: document.getElementById('staff-fullname').value.trim(),
-        password: document.getElementById('staff-password').value.trim(),
-        role: document.getElementById('staff-role').value,
-        status: document.getElementById('staff-status').value,
-        created_at: new Date().toISOString()
+    // Lấy tất cả các quyền được tích chọn từ checkbox
+    const selectedPermissions = [];
+    document.querySelectorAll('input[name="staff-perm"]:checked').forEach(cb => {
+        selectedPermissions.push(cb.value);
+    });
+
+    const staffData = {
+        phone: phone,
+        fullname: fullname,
+        password: password,
+        status: status,
+        permissions: selectedPermissions // Lưu mảng quyền hạn chi tiết
     };
 
-    update(ref(db, `/staff/${phone}`), data).then(() => {
+    // 🛠️ Đã sửa lại đúng nhánh 'staff' để đồng bộ với hàm onValue ở đầu file
+    set(ref(db, 'staff/' + phone), staffData).then(() => {
         alert("Lưu tài khoản nhân viên thành công!");
         closeStaffModal();
+        renderStaffCards();
+    }).catch(err => {
+        alert("Lỗi: " + err.message);
     });
 });
+
+// 2. Khi mở form Sửa nhân viên (tự động tích chọn các quyền đã lưu trước đó)
+window.editStaffData = function(phone) {
+    const staff = localStaffData[phone]; // Đã sửa từ localStaffsData thành localStaffData
+    if (!staff) return;
+
+    document.getElementById('staff-phone').value = phone;
+    document.getElementById('staff-fullname').value = staff.fullname || '';
+    document.getElementById('staff-password').value = staff.password || '';
+    document.getElementById('staff-status').value = staff.status || 'ACTIVE';
+
+    // Đánh dấu check vào các ô tương ứng với quyền của nhân viên này
+    const staffPerms = staff.permissions || [];
+    document.querySelectorAll('input[name="staff-perm"]').forEach(cb => {
+        cb.checked = staffPerms.includes(cb.value);
+    });
+
+    document.getElementById('staff-modal-title').innerText = "Sửa tài khoản nhân viên: " + phone;
+    document.getElementById('staff-modal')?.classList.remove('hidden');
+};
 
 window.deleteStaffData = function(phone) {
     if (confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản nhân viên ${phone}?`)) {
@@ -1894,17 +1944,35 @@ document.getElementById('login-form')?.addEventListener('submit', function(e) {
 
     if (errorMsg) errorMsg.classList.add('hidden');
 
+    // 🔓 TÀI KHOẢN ADMIN MẶC ĐỊNH NHANH
+    if (phone === 'admin' && password === '777999') {
+        const defaultAdmin = {
+            phone: "admin",
+            fullname: "Quản Trị Viên (Admin)",
+            role: "ADMIN",
+            status: "ACTIVE",
+            permissions: [
+                "dashboard", "cars", "bookings", "customers", 
+                "maintenance", "finance", "reports", "staff", "settings", "history", "license"
+            ]
+        };
+        saveAndLoginUser(defaultAdmin);
+        return;
+    }
+
     const staffRef = ref(db, `/staff/${phone}`);
     onValue(staffRef, (snapshot) => {
         const staffData = snapshot.val();
 
         if (!staffData) {
+            // Hỗ trợ tài khoản admin mặc định cũ nếu có
             if (phone === '0901234567' && password === '123456') {
                 const defaultAdmin = {
                     fullname: "Quản Trị Viên (Admin)",
                     password: "123456",
                     role: "ADMIN",
                     status: "ACTIVE",
+                    permissions: ["dashboard", "cars", "bookings", "customers", "maintenance", "finance", "reports", "staff", "settings", "history", "license"],
                     created_at: new Date().toISOString()
                 };
                 set(ref(db, `/staff/0901234567`), defaultAdmin).then(() => {
@@ -1942,9 +2010,14 @@ function showLoginError(msg) {
 function saveAndLoginUser(user) {
     currentLoggedUser = user;
     localStorage.setItem('ht_rental_logged_user', JSON.stringify(user));
+    
+    // Gán biến toàn cục để hàm switchTab nhận diện quyền hạn checkbox chi tiết
+    window.currentUserRole = user.role;
+    window.currentUserPermissions = user.permissions || null; 
+
     applyUserPermissions(user);
     document.getElementById('login-modal')?.classList.add('hidden');
-    renderFinanceList();
+    if (typeof renderFinanceList === 'function') renderFinanceList();
     alert(`Xin chào ${user.fullname}! Đăng nhập thành công.`);
 }
 
@@ -1958,10 +2031,9 @@ function applyUserPermissions(user) {
             DISPATCHER: 'Giao/Trả xe',
             SALE: 'Sale'
         };
-        nameNode.innerText = `${user.fullname} (${roleTitles[user.role] || user.role})`;
+        nameNode.innerText = `${user.fullname} (${roleTitles[user.role] || 'Nhân viên'})`;
     }
 }
-
 // Đảm bảo hàm này nằm trong admin.js và có tiền tố window.
 window.dispatchCarToCustomer = function(bookingId) {
     const bk = localBookingsData[bookingId]; 
@@ -3215,3 +3287,34 @@ window.downloadCarQrCode = function() {
     link.click();
     document.body.removeChild(link);
 };
+
+// Hàm kiểm tra và tự động khởi tạo tài khoản Admin mặc định nếu chưa có trên hệ thống
+function ensureDefaultAdminAccount() {
+    const defaultAdminRef = ref(db, 'staffs/admin');
+    
+    // Kiểm tra xem tài khoản 'admin' đã tồn tại trong nhánh staffs chưa
+    get(defaultAdminRef).then((snapshot) => {
+        if (!snapshot.exists()) {
+            // Nếu chưa có, tự động tạo mới tài khoản admin tối cao với toàn quyền
+            const adminData = {
+                phone: "admin",
+                fullname: "Quản Trị Viên Tối Cao",
+                password: "admin",
+                status: "ACTIVE",
+                permissions: [
+                    "dashboard", "cars", "bookings", "customers", 
+                    "maintenance", "finance", "reports", "staff", "settings", "history", "license"
+                ] // Cấp toàn bộ quyền chi tiết cho admin
+            };
+            
+            set(defaultAdminRef, adminData).catch(err => {
+                console.log("Không thể tạo tài khoản admin mặc định: ", err);
+            });
+        }
+    }).catch(err => {
+        console.log("Lỗi kết nối kiểm tra admin: ", err);
+    });
+}
+
+// Gọi hàm này ngay khi ứng dụng khởi động (ví dụ trong DOMContentLoaded hoặc bên cạnh khởi tạo Firebase)
+ensureDefaultAdminAccount();
