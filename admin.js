@@ -753,6 +753,9 @@ function renderCarCards() {
                     <div class="flex items-center gap-1.5">
                         ${maintBtn}
                         <button type="button" onclick="window.editCarData('${carId}')" class="text-[10px] text-slate-700 font-bold bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition">Sửa</button>
+                        <button type="button" onclick="window.openCarQrModal('${carId}')" class="text-[10px] text-blue-600 bg-blue-50 hover:bg-blue-100 font-bold px-2 py-1 rounded-lg transition" title="Xuất mã QR dán xe">
+    <i class="fa-solid fa-qrcode mr-1"></i> QR
+</button>
                         <button type="button" onclick="window.deleteCarData('${carId}')" class="text-[10px] text-rose-600 font-bold bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded-lg transition" title="Xóa xe"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </div>
@@ -2019,8 +2022,30 @@ window.toggleQrScanner = function() {
                 { facingMode: "environment" }, 
                 { fps: 15, qrbox: { width: 250, height: 250 } },
                 (decodedText) => {
-                    document.getElementById('qr-result-text').innerText = `✅ XE: ${decodedText}`;
-                    // Tự động đóng camera ngay sau khi quét thành công
+                    const scannedCarId = decodedText.trim().toUpperCase();
+                    const bookingId = document.getElementById('dispatch-booking-id').value;
+                    const bk = localBookingsData[bookingId];
+                    
+                    if (bk) {
+                        const bookedCarId = (bk.car_id || '').trim().toUpperCase();
+                        
+                        // KIỂM TRA SO SÁNH XE ĐẶT VÀ XE QUÉT
+                        if (scannedCarId !== bookedCarId) {
+                            const confirmChange = confirm(`⚠️ CẢNH BÁO: Bạn đang quét nhầm xe so với đơn đặt!\n\n- Xe trên đơn đặt: [${bookedCarId}]\n- Xe bạn vừa quét: [${scannedCarId}]\n\n👉 Bấm [OK] để ĐỒNG Ý ĐỔI sang giao xe này luôn.\n👉 Bấm [Cancel] để HỦY và quét lại đúng xe.`);
+                            
+                            if (!confirmChange) {
+                                document.getElementById('qr-result-text').innerText = `❌ HỦY QUÉT (LỆCH XE)`;
+                                stopQrScanner();
+                                return;
+                            } else {
+                                // Nếu đồng ý giao xe này, tự động cập nhật lại car_id của đơn thành xe mới quét
+                                bk.car_id = scannedCarId;
+                                document.getElementById('qr-result-text').innerText = `✅ ĐÃ ĐỔI SANG XE: ${scannedCarId}`;
+                            }
+                        } else {
+                            document.getElementById('qr-result-text').innerText = `✅ KHỚP XE: ${scannedCarId}`;
+                        }
+                    }
                     stopQrScanner();
                 },
                 (errorMessage) => { /* Bỏ qua lỗi khung hình liên tục */ }
@@ -3120,3 +3145,60 @@ setTimeout(() => {
 setInterval(() => {
     checkSystemTimeTampering();
 }, 30 * 60 * 1000);
+
+// ==========================================
+// TÍNH NĂNG XUẤT MÃ QR CODE DÁN LÊN XE
+// ==========================================
+let currentQrCarId = '';
+
+window.openCarQrModal = function(carId) {
+    currentQrCarId = carId;
+    document.getElementById('qr-modal-car-id').innerText = carId;
+    
+    const qrContainer = document.getElementById('car-qrcode-container');
+    if (qrContainer) {
+        qrContainer.innerHTML = ''; // Reset QR cũ
+        
+        // Sử dụng thư viện qrcode.js đã tích hợp sẵn trong header để tạo mã QR chứa chuỗi biển số xe
+        new QRCode(qrContainer, {
+            text: carId,
+            width: 180,
+            height: 180,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+    }
+
+    document.getElementById('car-qrcode-modal')?.classList.remove('hidden');
+};
+
+window.closeCarQrModal = function() {
+    document.getElementById('car-qrcode-modal')?.classList.add('hidden');
+};
+
+window.downloadCarQrCode = function() {
+    const qrContainer = document.getElementById('car-qrcode-container');
+    const imgTag = qrContainer ? qrContainer.querySelector('img') : null;
+    const canvasTag = qrContainer ? qrContainer.querySelector('canvas') : null;
+
+    let imageUrl = '';
+    if (imgTag && imgTag.src) {
+        imageUrl = imgTag.src;
+    } else if (canvasTag) {
+        imageUrl = canvasTag.toDataURL("image/png");
+    }
+
+    if (!imageUrl) {
+        alert("Không thể khởi tạo ảnh QR code!");
+        return;
+    }
+
+    // Tạo thẻ a ảo để kích hoạt tải xuống tự động
+    const link = document.createElement('a');
+    link.href = imageUrl;
+    link.download = `QRCode_Xe_${currentQrCarId}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
