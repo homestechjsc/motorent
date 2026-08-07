@@ -678,7 +678,7 @@ document.getElementById('booking-form')?.addEventListener('submit', function(e) 
         customer_name: name,
         start_date: document.getElementById('book-start-date').value,
         end_date: document.getElementById('book-end-date').value,
-        status: "confirmed", 
+        status: "confirmed", // Trạng thái đơn là chờ lấy xe
         deposit_amount: depositAmt,
         deposit_method: depositMethod,
         total_amount: totalVal,
@@ -686,7 +686,6 @@ document.getElementById('booking-form')?.addEventListener('submit', function(e) 
         end_odometer: 0
     };
     updates['/customers/' + custId] = { fullname: name, phone: phone, cccd_number: custId, is_blacklist: false, total_debt: 0 };
-    updates['/cars/' + carId + '/status'] = 'rented';
 
     // Tự động tạo phiếu thu tiền cọc vào sổ quỹ nếu có phát sinh tiền cọc > 0
     if (depositAmt > 0) {
@@ -2026,10 +2025,12 @@ window.toggleQrScanner = function() {
                     const bookingId = document.getElementById('dispatch-booking-id').value;
                     const bk = localBookingsData[bookingId];
                     
+                    // Gán mặc định ban đầu
+                    window.currentAssignedCarId = bk ? bk.car_id : '';
+
                     if (bk) {
                         const bookedCarId = (bk.car_id || '').trim().toUpperCase();
                         
-                        // KIỂM TRA SO SÁNH XE ĐẶT VÀ XE QUÉT
                         if (scannedCarId !== bookedCarId) {
                             const confirmChange = confirm(`⚠️ CẢNH BÁO: Bạn đang quét nhầm xe so với đơn đặt!\n\n- Xe trên đơn đặt: [${bookedCarId}]\n- Xe bạn vừa quét: [${scannedCarId}]\n\n👉 Bấm [OK] để ĐỒNG Ý ĐỔI sang giao xe này luôn.\n👉 Bấm [Cancel] để HỦY và quét lại đúng xe.`);
                             
@@ -2038,8 +2039,8 @@ window.toggleQrScanner = function() {
                                 stopQrScanner();
                                 return;
                             } else {
-                                // Nếu đồng ý giao xe này, tự động cập nhật lại car_id của đơn thành xe mới quét
-                                bk.car_id = scannedCarId;
+                                // Lưu lại xe mới được chọn để khi bấm bàn giao hệ thống biết đường xử lý
+                                window.currentAssignedCarId = scannedCarId;
                                 document.getElementById('qr-result-text').innerText = `✅ ĐÃ ĐỔI SANG XE: ${scannedCarId}`;
                             }
                         } else {
@@ -2269,8 +2270,11 @@ document.getElementById('dispatch-form')?.addEventListener('submit', function(e)
         return;
     }
 
-    // Biển số xe thực tế sẽ giao (đã được cập nhật qua bước quét QR nếu có thay đổi)
-    const assignedCarId = bk.car_id; 
+    // Biển số xe ban đầu ghi trên đơn đặt
+    const originalCarId = bk.car_id; 
+    
+    // Biển số xe thực tế được giao (có thể đã được thay đổi nếu nhân viên quét QR chọn xe khác)
+    const assignedCarId = window.currentAssignedCarId || originalCarId; 
     
     // Lấy dữ liệu chữ ký từ SignaturePad
     const signatureData = dispatchSigPadInstance && !dispatchSigPadInstance.isEmpty() ? dispatchSigPadInstance.toDataURL() : '';
@@ -2278,31 +2282,38 @@ document.getElementById('dispatch-form')?.addEventListener('submit', function(e)
     // Chuẩn bị dữ liệu cập nhật đồng thời lên Firebase
     const updates = {};
     
-    // 1. Cập nhật trạng thái đơn thành 'active' (đang chạy), lưu CCCD, Odo, ảnh chụp, chữ ký và car_id chính xác
+    // 1. Cập nhật trạng thái đơn thành 'active' (đang chạy), lưu CCCD, Odo, ảnh chụp, chữ ký và car_id thực tế
     updates[`/bookings/${id}/customer_id`] = cccd;
     updates[`/bookings/${id}/status`] = 'active';
     updates[`/bookings/${id}/start_odometer`] = startKm;
-    updates[`/bookings/${id}/car_id`] = assignedCarId; // Đảm bảo lưu đúng xe được giao thực tế
+    updates[`/bookings/${id}/car_id`] = assignedCarId; 
     updates[`/bookings/${id}/dispatch_photos`] = uploadedDispatchImages || []; 
     updates[`/bookings/${id}/customer_signature`] = signatureData; 
 
-    // 2. Cập nhật trạng thái xe thực tế sang 'rented' và cập nhật Odo
-    if (assignedCarId) {
+    // 2. Xử lý trạng thái đội xe:
+    // Nếu giao đúng xe đặt ban đầu -> Đưa xe đó sang 'rented'
+    if (originalCarId === assignedCarId) {
+        updates[`/cars/${originalCarId}/status`] = 'rented';
+        updates[`/cars/${originalCarId}/odometer`] = startKm;
+    } else {
+        // Nếu có sự thay đổi xe (quét đổi xe mới):
+        // - Trả xe đặt ban đầu về trạng thái 'available' (sẵn sàng)
+        updates[`/cars/${originalCarId}/status`] = 'available';
+        
+        // - Đưa chiếc xe mới được quét sang trạng thái 'rented' (đang thuê)
         updates[`/cars/${assignedCarId}/status`] = 'rented';
         updates[`/cars/${assignedCarId}/odometer`] = startKm;
     }
 
     update(ref(db), updates).then(() => { 
-        // Ghi nhận nhật ký thay đổi hệ thống
-        recordAuditLog("UPDATE", id, `Bàn giao xe ${assignedCarId} cho hợp đồng ${id} (CCCD: ${cccd}, Số ảnh: ${uploadedDispatchImages ? uploadedDispatchImages.length : 0})`);
+        recordAuditLog("UPDATE", id, `Bàn giao xe thực tế ${assignedCarId} cho hợp đồng ${id} (CCCD: ${cccd})`);
 
-        // Gửi thông báo qua Telegram Bot (nếu được bật)
-        const tgMsg = `🗝️ <b>BÀN GIAO XE THÀNH CÔNG [${id}]</b>\n🛵 Xe giao: <b>${assignedCarId}</b>\n👤 CCCD: <b>${cccd}</b>\n🏁 Odo giao: <b>${startKm} Km</b>\n📸 Hình ảnh hiện trạng: <b>${uploadedDispatchImages ? uploadedDispatchImages.length : 0} ảnh</b>`;
+        const tgMsg = `🗝️ <b>BÀN GIAO XE THÀNH CÔNG [${id}]</b>\n🛵 Xe giao: <b>${assignedCarId}</b>\n👤 CCCD: <b>${cccd}</b>\n🏁 Odo giao: <b>${startKm} Km</b>`;
         if (localSettingsData.notify_dispatch !== false) {
             window.sendTelegramNotification(tgMsg);
         }
 
-        alert("Bàn giao xe thành công! Đơn hàng đã chuyển sang trạng thái đang chạy và đồng bộ đội xe chính xác."); 
+        alert("Bàn giao xe thành công! Trạng thái đội xe đã được đồng bộ chính xác."); 
         window.closeDispatchModal(); 
     }).catch(err => {
         alert("Lỗi khi bàn giao xe: " + err.message);
