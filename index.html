@@ -1248,28 +1248,28 @@
     </div>
 
     <!-- Bottom Navigation Bar (4 + 1 Submenu) -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 grid grid-cols-5 py-2 text-[10px] text-slate-400 font-semibold md:hidden z-40 shadow-lg">
-        <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-0.5 text-emerald-600 font-bold">
-            <i class="fa-solid fa-chart-pie text-base"></i>
-            <span>Tổng quan</span>
-        </button>
-        <button type="button" onclick="switchTab('cars')" id="nav-cars" class="flex flex-col items-center gap-0.5">
-            <i class="fa-solid fa-motorcycle text-base"></i>
-            <span>Đội xe</span>
-        </button>
-        <button type="button" onclick="switchTab('bookings')" id="nav-bookings" class="flex flex-col items-center gap-0.5">
-            <i class="fa-solid fa-file-invoice-dollar text-base"></i>
-            <span>Đơn xe</span>
-        </button>
-        <button type="button" onclick="switchTab('finance')" id="nav-finance" class="flex flex-col items-center gap-0.5">
-            <i class="fa-solid fa-wallet text-base"></i>
-            <span>Thu chi</span>
-        </button>
-        <button type="button" onclick="openSubMenu()" id="nav-more" class="flex flex-col items-center gap-0.5">
-            <i class="fa-solid fa-bars text-base"></i>
-            <span>Thêm</span>
-        </button>
-    </nav>
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 grid grid-cols-5 py-2.5 text-xs text-slate-400 font-semibold md:hidden z-40 shadow-lg">
+    <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 text-emerald-600 font-bold">
+        <i class="fa-solid fa-chart-pie text-lg"></i>
+        <span>Tổng quan</span>
+    </button>
+    <button type="button" onclick="switchTab('cars')" id="nav-cars" class="flex flex-col items-center gap-1">
+        <i class="fa-solid fa-motorcycle text-lg"></i>
+        <span>Đội xe</span>
+    </button>
+    <button type="button" onclick="switchTab('bookings')" id="nav-bookings" class="flex flex-col items-center gap-1">
+        <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+        <span>Đơn xe</span>
+    </button>
+    <button type="button" onclick="switchTab('finance')" id="nav-finance" class="flex flex-col items-center gap-1">
+        <i class="fa-solid fa-wallet text-lg"></i>
+        <span>Thu chi</span>
+    </button>
+    <button type="button" onclick="openSubMenu()" id="nav-more" class="flex flex-col items-center gap-1">
+        <i class="fa-solid fa-bars text-lg"></i>
+        <span>Thêm</span>
+    </button>
+</nav>
 
     <!-- SUB-MENU BOTTOM SHEET -->
     <div id="submenu-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end justify-center transition-all duration-300">
