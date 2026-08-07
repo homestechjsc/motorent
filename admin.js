@@ -2269,7 +2269,8 @@ document.getElementById('dispatch-form')?.addEventListener('submit', function(e)
         return;
     }
 
-    const carId = bk.car_id;
+    // Biển số xe thực tế sẽ giao (đã được cập nhật qua bước quét QR nếu có thay đổi)
+    const assignedCarId = bk.car_id; 
     
     // Lấy dữ liệu chữ ký từ SignaturePad
     const signatureData = dispatchSigPadInstance && !dispatchSigPadInstance.isEmpty() ? dispatchSigPadInstance.toDataURL() : '';
@@ -2277,30 +2278,31 @@ document.getElementById('dispatch-form')?.addEventListener('submit', function(e)
     // Chuẩn bị dữ liệu cập nhật đồng thời lên Firebase
     const updates = {};
     
-    // 1. Cập nhật trạng thái đơn thành 'active' (đang chạy), lưu CCCD, Odo, ảnh chụp và chữ ký
+    // 1. Cập nhật trạng thái đơn thành 'active' (đang chạy), lưu CCCD, Odo, ảnh chụp, chữ ký và car_id chính xác
     updates[`/bookings/${id}/customer_id`] = cccd;
     updates[`/bookings/${id}/status`] = 'active';
     updates[`/bookings/${id}/start_odometer`] = startKm;
-    updates[`/bookings/${id}/dispatch_photos`] = uploadedDispatchImages || []; // Lưu mảng hình ảnh xem trước
-    updates[`/bookings/${id}/customer_signature`] = signatureData; // Lưu chữ ký
+    updates[`/bookings/${id}/car_id`] = assignedCarId; // Đảm bảo lưu đúng xe được giao thực tế
+    updates[`/bookings/${id}/dispatch_photos`] = uploadedDispatchImages || []; 
+    updates[`/bookings/${id}/customer_signature`] = signatureData; 
 
-    // 2. Cập nhật trạng thái xe thành 'rented' (đang thuê) để quản lý đội xe đồng bộ
-    if (carId) {
-        updates[`/cars/${carId}/status`] = 'rented';
-        updates[`/cars/${carId}/odometer`] = startKm;
+    // 2. Cập nhật trạng thái xe thực tế sang 'rented' và cập nhật Odo
+    if (assignedCarId) {
+        updates[`/cars/${assignedCarId}/status`] = 'rented';
+        updates[`/cars/${assignedCarId}/odometer`] = startKm;
     }
 
     update(ref(db), updates).then(() => { 
         // Ghi nhận nhật ký thay đổi hệ thống
-        recordAuditLog("UPDATE", id, `Bàn giao xe ${carId} cho hợp đồng ${id} (CCCD: ${cccd}, Số ảnh: ${uploadedDispatchImages ? uploadedDispatchImages.length : 0})`);
+        recordAuditLog("UPDATE", id, `Bàn giao xe ${assignedCarId} cho hợp đồng ${id} (CCCD: ${cccd}, Số ảnh: ${uploadedDispatchImages ? uploadedDispatchImages.length : 0})`);
 
         // Gửi thông báo qua Telegram Bot (nếu được bật)
-        const tgMsg = `🗝️ <b>BÀN GIAO XE THÀNH CÔNG [${id}]</b>\n🛵 Xe: <b>${carId}</b>\n👤 CCCD: <b>${cccd}</b>\n🏁 Odo giao: <b>${startKm} Km</b>\n📸 Hình ảnh hiện trạng: <b>${uploadedDispatchImages ? uploadedDispatchImages.length : 0} ảnh</b>`;
+        const tgMsg = `🗝️ <b>BÀN GIAO XE THÀNH CÔNG [${id}]</b>\n🛵 Xe giao: <b>${assignedCarId}</b>\n👤 CCCD: <b>${cccd}</b>\n🏁 Odo giao: <b>${startKm} Km</b>\n📸 Hình ảnh hiện trạng: <b>${uploadedDispatchImages ? uploadedDispatchImages.length : 0} ảnh</b>`;
         if (localSettingsData.notify_dispatch !== false) {
             window.sendTelegramNotification(tgMsg);
         }
 
-        alert("Bàn giao xe thành công! Đơn hàng đã chuyển sang trạng thái đang chạy và lưu đầy đủ thông tin hình ảnh."); 
+        alert("Bàn giao xe thành công! Đơn hàng đã chuyển sang trạng thái đang chạy và đồng bộ đội xe chính xác."); 
         window.closeDispatchModal(); 
     }).catch(err => {
         alert("Lỗi khi bàn giao xe: " + err.message);
