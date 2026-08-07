@@ -1363,6 +1363,28 @@
         </form>
     </div>
 </div>
+<!-- MODAL XEM VÀ XUẤT QR CODE XE -->
+<div id="car-qrcode-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-5 space-y-4 border border-slate-200 shadow-2xl text-center animate-fadeIn">
+        <div class="flex justify-between items-center border-b pb-2">
+            <h3 class="font-bold text-xs uppercase text-slate-900">Mã QR Định Danh Xe</h3>
+            <button type="button" onclick="closeCarQrModal()" class="text-slate-400 text-lg">&times;</button>
+        </div>
+
+        <div class="space-y-2">
+            <p class="text-xs text-slate-500">Biển số xe: <b id="qr-modal-car-id" class="text-emerald-600 font-mono text-sm">--</b></p>
+            <!-- Khung chứa mã QR sinh tự động -->
+            <div id="car-qrcode-container" class="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex justify-center items-center inline-block mx-auto"></div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+            <button type="button" onclick="downloadCarQrCode()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition text-xs shadow-md shadow-emerald-600/20">
+                <i class="fa-solid fa-download mr-1"></i> Tải Ảnh QR Về Máy
+            </button>
+            <p class="text-[10px] text-slate-400 italic">In mã này ra decal và dán lên thân xe.</p>
+        </div>
+    </div>
+</div>
 <!-- TAB THÔNG TIN BẢN QUYỀN RIÊNG BIỆT -->
         <!-- TAB THÔNG TIN BẢN QUYỀN RIÊNG BIỆT -->
 <section id="tab-content-license" class="tab-section space-y-4">
