@@ -3,78 +3,146 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MotorEnt - Quản Lý Key Bản Quyền</title>
+  <meta name="theme-color" content="#071b2a" />
+  <link rel="icon" type="image/png" href="https://homestechjsc.vn/wp-content/uploads/2026/12/HomesKey.png" />
+  <link rel="apple-touch-icon" href="https://homestechjsc.vn/wp-content/uploads/2026/12/HomesKey.png" />
+  <title>HT CENTER — MotorEnt Quản Lý Key Bản Quyền</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; background:#f3f6fa; }
+    .input-field:focus { outline:none; border-color:#10b981; box-shadow:0 0 0 4px rgba(16,185,129,.10); }
+    .btn-primary { background:#0b2638; transition:all .18s ease; }
+    .btn-primary:hover { background:#10445a; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-sheet { animation: slideUp .22s ease-out; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
-  <div class="max-w-6xl mx-auto space-y-6">
-    <!-- Header -->
-    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <div>
-        <h1 class="text-lg font-black text-emerald-400 tracking-wide">QUẢN LÝ KEY BẢN QUYỀN</h1>
-        <p class="text-xs text-slate-400">Đồng bộ trực tiếp <code class="text-slate-200">licenses/</code> và tự khởi tạo <code class="text-slate-200">tenants/{TENANT_ID}/meta</code> trên Firebase Realtime Database</p>
+<body class="min-h-screen text-slate-800 antialiased pb-24 lg:pb-10">
+  <!-- Header đồng bộ HT CENTER -->
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-xl border-b border-slate-200">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-7 h-[74px] sm:h-[80px] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img src="https://homestechjsc.vn/wp-content/uploads/2026/12/HomesKey.png" alt="HT CENTER" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shrink-0 border border-slate-200 shadow-sm bg-white" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-black tracking-wide text-emerald-700 truncate">HOMESTECH LICENSE CENTER</h1>
+            <span id="db-status" class="hidden sm:inline-flex text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">Đang kết nối...</span>
+          </div>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 truncate mt-0.5">MotorEnt • Quản lý Key bản quyền</p>
+        </div>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="export-csv-btn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">
-          <i class="fa-solid fa-file-csv mr-1 text-emerald-400"></i> Xuất CSV
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 px-3 py-2 sm:py-2.5 text-xs font-bold transition" title="Xuất CSV">
+          <i class="fa-solid fa-file-csv text-emerald-600"></i><span class="hidden sm:inline">Xuất CSV</span>
         </button>
-        <span id="db-status" class="text-xs px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">Đang kết nối...</span>
+        <a href="homeskey.html" class="inline-flex items-center gap-1.5 rounded-xl bg-[#0b2638] hover:bg-[#10445a] text-white px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-bold transition">
+          <i class="fa-solid fa-arrow-left"></i><span class="hidden sm:inline">Trang chủ</span>
+        </a>
       </div>
     </div>
+  </header>
 
-    <!-- Thống kê nhanh -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
-        <p class="text-slate-400">Tổng số key</p>
-        <p id="stat-total" class="text-xl font-black text-white mt-1">0</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
-        <p class="text-slate-400">Đang hoạt động</p>
-        <p id="stat-active" class="text-xl font-black text-emerald-400 mt-1">0</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
-        <p class="text-slate-400">Sắp hết hạn (≤ 3 ngày)</p>
-        <p id="stat-expiring" class="text-xl font-black text-amber-300 mt-1">0</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
-        <p class="text-slate-400">Hết hạn / Đã khóa</p>
-        <p id="stat-blocked" class="text-xl font-black text-rose-400 mt-1">0</p>
-      </div>
+  <main class="max-w-[1320px] mx-auto px-4 sm:px-7 py-5 sm:py-7 space-y-4 sm:space-y-5">
+    <!-- Trạng thái DB trên mobile -->
+    <div class="flex sm:hidden items-center justify-between text-[11px] bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm">
+      <span class="text-slate-500 font-semibold">Đồng bộ <code class="text-slate-800">licenses/</code></span>
+      <span id="db-status-mobile" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">Đang kết nối...</span>
     </div>
 
-    <!-- Form tạo key mới -->
-    <form id="create-key-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 md:p-5 grid grid-cols-1 md:grid-cols-7 gap-3 items-end text-xs">
-      <div>
-        <label class="block text-slate-400 font-bold mb-1">Mã KH (tenant_id)</label>
-        <input id="lic-tenant-id" type="text" placeholder="VD: KH0110" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-mono uppercase outline-none focus:border-emerald-500" />
+    <!-- Thống kê nhanh: gọn 2x2 trên mobile, 4 cột trên desktop -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500">Tổng số key</p>
+          <p id="stat-total" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-key"></i></div>
       </div>
-      <div class="md:col-span-2">
-        <label class="block text-slate-400 font-bold mb-1">Khách hàng / Đại lý (*)</label>
-        <input id="lic-client" type="text" required placeholder="VD: Bãi xe Đà Lạt" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-500" />
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500">Hoạt động</p>
+          <p id="stat-active" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></div>
       </div>
-      <div>
-        <label class="block text-slate-400 font-bold mb-1">Thời hạn (ngày)</label>
-        <input id="lic-days" type="number" min="1" value="30" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono outline-none focus:border-emerald-500" />
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500">Sắp hết hạn</p>
+          <p id="stat-expiring" class="text-2xl sm:text-3xl font-black text-amber-500 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center"><i class="fa-regular fa-clock"></i></div>
       </div>
-      <div>
-        <label class="block text-slate-400 font-bold mb-1">Số máy tối đa</label>
-        <input id="lic-max-devices" type="number" min="1" value="2" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono outline-none focus:border-emerald-500" />
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-wider font-extrabold text-slate-500">Hết hạn / Khóa</p>
+          <p id="stat-blocked" class="text-2xl sm:text-3xl font-black text-rose-500 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-lock"></i></div>
       </div>
-      <div>
-        <label class="block text-slate-400 font-bold mb-1">Ghi chú</label>
-        <input id="lic-note" type="text" placeholder="VD: Gói cơ bản" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-500" />
-      </div>
-      <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
-        <i class="fa-solid fa-key mr-1"></i> Tạo Key
-      </button>
-    </form>
+    </section>
 
-    <!-- Bộ lọc -->
-    <div class="flex flex-wrap gap-3 items-center justify-between text-xs">
-      <div class="flex flex-wrap gap-2 items-center flex-1">
-        <input id="lic-search" type="text" placeholder="Tìm theo mã key, tên khách, ghi chú, Device ID..." class="w-full md:w-80 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white outline-none focus:border-emerald-500" />
-        <select id="lic-status-filter" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white outline-none focus:border-emerald-500">
+    <!-- Backdrop modal trên mobile -->
+    <div id="create-backdrop" onclick="closeCreateModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
+
+    <!-- Form tạo key mới: Ẩn thành Bottom Sheet trên mobile, hiện sẵn trên desktop -->
+    <section id="create-section" class="hidden lg:block fixed inset-x-0 bottom-0 z-50 lg:static lg:z-auto">
+      <div class="modal-sheet lg:animate-none bg-white border-t lg:border border-slate-200 rounded-t-3xl lg:rounded-2xl p-5 shadow-2xl lg:shadow-sm max-h-[88vh] lg:max-h-none overflow-y-auto">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3 lg:hidden"></div>
+        <div class="flex items-center justify-between mb-4 lg:mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Tạo Key bản quyền mới</h2>
+            <p class="text-[11px] text-slate-500">Tự động khởi tạo <code class="text-emerald-700 font-semibold">tenants/{TENANT_ID}/meta</code></p>
+          </div>
+          <button type="button" onclick="closeCreateModal()" aria-label="Đóng" class="lg:hidden w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form id="create-key-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end text-xs">
+          <div>
+            <label for="lic-tenant-id" class="block text-slate-700 font-bold mb-1">Mã KH (tenant_id)</label>
+            <input id="lic-tenant-id" type="text" placeholder="VD: KH0110" class="input-field w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-emerald-700 font-mono font-bold uppercase" />
+          </div>
+          <div class="lg:col-span-2">
+            <label for="lic-client" class="block text-slate-700 font-bold mb-1">Khách hàng / Đại lý <span class="text-rose-500">*</span></label>
+            <input id="lic-client" type="text" required placeholder="VD: Bãi xe Đà Lạt" class="input-field w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 lg:contents">
+            <div>
+              <label for="lic-days" class="block text-slate-700 font-bold mb-1">Số ngày</label>
+              <input id="lic-days" type="number" min="1" value="30" required class="input-field w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono font-bold" />
+            </div>
+            <div>
+              <label for="lic-max-devices" class="block text-slate-700 font-bold mb-1">Số máy tối đa</label>
+              <input id="lic-max-devices" type="number" min="1" value="2" required class="input-field w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-mono font-bold" />
+            </div>
+          </div>
+          <div>
+            <label for="lic-note" class="block text-slate-700 font-bold mb-1">Ghi chú</label>
+            <input id="lic-note" type="text" placeholder="VD: Gói cơ bản" class="input-field w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-medium" />
+          </div>
+          <button type="submit" class="btn-primary w-full py-2.5 px-4 rounded-xl text-white font-extrabold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> Tạo Key
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Bộ lọc & Tìm kiếm -->
+    <section class="flex flex-col sm:flex-row gap-2.5 sm:gap-3 sm:items-center justify-between text-xs">
+      <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+        <label class="relative block flex-1 sm:max-w-sm">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input id="lic-search" type="search" placeholder="Tìm key, mã KH, tên khách, Device ID..." class="input-field w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 font-medium shadow-sm" />
+        </label>
+        <select id="lic-status-filter" class="input-field px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold shadow-sm">
           <option value="ALL">Tất cả trạng thái</option>
           <option value="ACTIVE">Đang hoạt động</option>
           <option value="EXPIRING">Sắp hết hạn (≤ 3 ngày)</option>
@@ -82,12 +150,29 @@
           <option value="LOCKED">Đã khóa</option>
         </select>
       </div>
-      <div class="text-slate-400">Hiển thị: <b id="lic-count" class="text-emerald-400">0</b> key</div>
-    </div>
+      <div class="flex items-center justify-between sm:justify-end gap-3 text-slate-500">
+        <span>Hiển thị: <b id="lic-count" class="text-emerald-700">0</b> key</span>
+        <button type="button" onclick="openCreateModal()" class="lg:hidden inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-extrabold shadow-sm">
+          <i class="fa-solid fa-plus"></i> Tạo Key
+        </button>
+      </div>
+    </section>
 
     <!-- Danh sách key -->
-    <div id="lic-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-  </div>
+    <section id="lic-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 text-xs">
+      <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-400">
+        <i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải danh sách key từ Firebase...
+      </div>
+    </section>
+  </main>
+
+  <!-- Nút Tạo Key nổi (FAB) trên Mobile -->
+  <button type="button" onclick="openCreateModal()" aria-label="Tạo Key mới" class="lg:hidden fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#0b2638] hover:bg-[#10445a] text-white px-5 py-3.5 text-sm font-extrabold shadow-xl shadow-slate-900/25 active:scale-95 transition">
+    <i class="fa-solid fa-key text-emerald-400"></i> Tạo Key
+  </button>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-5 z-[60] hidden rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-bold shadow-lg flex items-center gap-2 whitespace-nowrap"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -110,6 +195,34 @@
 
     let allLicenses = {};
 
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.className = `fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-5 z-[60] rounded-xl px-4 py-3 text-xs font-bold shadow-lg flex items-center gap-2 whitespace-nowrap ${isError ? "bg-rose-600 text-white" : "bg-slate-900 text-white"}`;
+      toast.innerHTML = `<i class="fa-solid ${isError ? "fa-circle-exclamation" : "fa-circle-check text-emerald-400"}"></i>${escapeHtml(msg)}`;
+      setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    window.openCreateModal = () => {
+      document.getElementById("create-section").classList.remove("hidden");
+      document.getElementById("create-backdrop").classList.remove("hidden");
+      if (window.innerWidth < 1024) document.body.classList.add("overflow-hidden");
+    };
+
+    window.closeCreateModal = () => {
+      if (window.innerWidth < 1024) {
+        document.getElementById("create-section").classList.add("hidden");
+        document.getElementById("create-backdrop").classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+      }
+    };
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 1024) {
+        document.getElementById("create-backdrop").classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+      }
+    });
+
     function generateKey(days) {
       const rand = Math.random().toString(36).substring(2, 6).toUpperCase() +
                    Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -117,10 +230,7 @@
     }
 
     function normalizeTenantId(raw = "") {
-      return String(raw)
-        .trim()
-        .toUpperCase()
-        .replace(/[^A-Z0-9_-]/g, "");
+      return String(raw).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
     }
 
     function escapeHtml(str = "") {
@@ -136,17 +246,26 @@
       return { expTime, isLocked, isExpired, isExpiring, daysLeft };
     }
 
+    function setDbStatus(text, ok = true) {
+      const desk = document.getElementById("db-status");
+      const mob = document.getElementById("db-status-mobile");
+      const cls = ok
+        ? "text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold"
+        : "text-[10px] px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold";
+      desk.textContent = text;
+      desk.className = "hidden sm:inline-flex " + cls;
+      mob.textContent = text;
+      mob.className = cls;
+    }
+
     onValue(licensesRef, (snap) => {
       allLicenses = snap.val() || {};
-      const statusEl = document.getElementById("db-status");
-      statusEl.textContent = "Đã đồng bộ Realtime";
-      statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold";
+      setDbStatus("Realtime OK", true);
       updateStats();
       renderList();
     }, (err) => {
-      const statusEl = document.getElementById("db-status");
-      statusEl.textContent = "Lỗi DB: " + err.message;
-      statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold";
+      setDbStatus("Lỗi DB", false);
+      document.getElementById("lic-list").innerHTML = `<div class="col-span-full rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-xs font-bold text-rose-700">Lỗi DB: ${escapeHtml(err.message)}</div>`;
     });
 
     function updateStats() {
@@ -179,43 +298,47 @@
       const now = new Date();
       const expiresAt = new Date(now.getTime() + days * 86400000);
 
-      await set(ref(db, `licenses/${key}`), {
-        tenant_id: tenantId,
-        client_name: clientName,
-        note,
-        duration_days: days,
-        max_devices: maxDevices,
-        is_active: true,
-        created_at: now.toISOString(),
-        expires_at: expiresAt.toISOString(),
-        devices: {}
-      });
+      try {
+        await set(ref(db, `licenses/${key}`), {
+          tenant_id: tenantId,
+          client_name: clientName,
+          note,
+          duration_days: days,
+          max_devices: maxDevices,
+          is_active: true,
+          created_at: now.toISOString(),
+          expires_at: expiresAt.toISOString(),
+          devices: {}
+        });
 
-      // Tự động tạo nhánh chuẩn tenants/{TENANT_ID}/meta nếu chưa có
-      if (tenantId) {
-        const metaRef = ref(db, `tenants/${tenantId}/meta`);
-        const metaSnap = await get(metaRef);
-        if (!metaSnap.exists()) {
-          await set(metaRef, {
-            tenant_id: tenantId,
-            name: clientName || tenantId,
-            license_key: key,
-            status: "ACTIVE",
-            created_at: now.toISOString()
-          });
-        } else {
-          await update(metaRef, {
-            license_key: key,
-            name: clientName || tenantId,
-            status: "ACTIVE"
-          });
+        if (tenantId) {
+          const metaRef = ref(db, `tenants/${tenantId}/meta`);
+          const metaSnap = await get(metaRef);
+          if (!metaSnap.exists()) {
+            await set(metaRef, {
+              tenant_id: tenantId,
+              name: clientName || tenantId,
+              license_key: key,
+              status: "ACTIVE",
+              created_at: now.toISOString()
+            });
+          } else {
+            await update(metaRef, {
+              license_key: key,
+              name: clientName || tenantId,
+              status: "ACTIVE"
+            });
+          }
         }
-      }
 
-      document.getElementById("create-key-form").reset();
-      document.getElementById("lic-days").value = 30;
-      document.getElementById("lic-max-devices").value = 2;
-      alert(`Đã tạo key: ${key}${tenantId ? `\nĐã đồng bộ Mã KH: ${tenantId}` : ""}`);
+        document.getElementById("create-key-form").reset();
+        document.getElementById("lic-days").value = 30;
+        document.getElementById("lic-max-devices").value = 2;
+        window.closeCreateModal();
+        showToast(`Đã tạo key: ${key}`);
+      } catch (err) {
+        showToast("Lỗi tạo key: " + err.message, true);
+      }
     });
 
     document.getElementById("lic-search").addEventListener("input", renderList);
@@ -247,7 +370,7 @@
 
       document.getElementById("lic-count").textContent = entries.length;
       if (!entries.length) {
-        container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 bg-slate-900 rounded-2xl border border-dashed border-slate-800">Không có key nào khớp bộ lọc.</div>`;
+        container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">Không có key nào khớp bộ lọc.</div>`;
         return;
       }
 
@@ -257,61 +380,67 @@
         const devSlots = Object.entries(devices);
 
         const badge = st.isLocked
-          ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold">Đã khóa</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold">Đã khóa</span>`
           : st.isExpired
-            ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">Hết hạn</span>`
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold">Hết hạn</span>`
             : st.isExpiring
-              ? `<span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-bold">Sắp hết (${st.daysLeft} ngày)</span>`
-              : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Còn ${st.daysLeft} ngày</span>`;
+              ? `<span class="px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-extrabold">Sắp hết (${st.daysLeft}d)</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Còn ${st.daysLeft} ngày</span>`;
 
         const devHtml = devSlots.length
           ? devSlots.map(([slot, devId]) => `
-              <div class="flex items-center justify-between bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
-                <span class="font-mono text-[11px] text-slate-300 truncate">${escapeHtml(slot)}: ${escapeHtml(devId)}</span>
-                <button type="button" onclick="window.removeDevice('${escapeHtml(key)}','${escapeHtml(slot)}')" class="text-rose-400 hover:text-rose-300 ml-2" title="Gỡ máy">
+              <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+                <span class="font-mono text-[11px] text-slate-600 truncate">${escapeHtml(slot)}: ${escapeHtml(devId)}</span>
+                <button type="button" onclick="window.removeDevice('${escapeHtml(key)}','${escapeHtml(slot)}')" class="text-rose-500 hover:text-rose-700 ml-2 shrink-0" title="Gỡ máy">
                   <i class="fa-solid fa-xmark"></i>
                 </button>
               </div>`).join("")
-          : `<p class="text-[11px] text-slate-500 italic">Chưa có máy kích hoạt</p>`;
+          : `<p class="text-[11px] text-slate-400 italic">Chưa có thiết bị kích hoạt</p>`;
 
         return `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm hover:border-emerald-200 transition flex flex-col">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <code class="text-sm font-black text-emerald-400 select-all">${escapeHtml(key)}</code>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <code class="text-sm font-black text-emerald-700 select-all">${escapeHtml(key)}</code>
                   ${badge}
                 </div>
-                <p class="text-slate-200 font-semibold mt-1">
+                <p class="text-slate-900 font-bold text-sm mt-1">
                   ${escapeHtml(lic.client_name || "Chưa đặt tên")}
-                  ${lic.tenant_id ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[10px]">${escapeHtml(lic.tenant_id)}</span>` : ""}
+                  ${lic.tenant_id ? `<span class="ml-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-mono text-[10px] font-bold">${escapeHtml(lic.tenant_id)}</span>` : ""}
                 </p>
-                ${lic.note ? `<p class="text-[11px] text-slate-400">${escapeHtml(lic.note)}</p>` : ""}
-                <p class="text-[11px] text-slate-400 font-mono mt-0.5">Hết hạn: ${lic.expires_at ? new Date(lic.expires_at).toLocaleDateString("vi-VN") : "--"} • Máy: ${devSlots.length}/${lic.max_devices || 1}</p>
+                ${lic.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(lic.note)}</p>` : ""}
+                <p class="text-[11px] text-slate-500 font-mono mt-1">
+                  HSD: <strong class="text-slate-700">${lic.expires_at ? new Date(lic.expires_at).toLocaleDateString("vi-VN") : "--"}</strong> • Máy: <strong class="text-slate-700">${devSlots.length}/${lic.max_devices || 1}</strong>
+                </p>
               </div>
-              <button type="button" onclick="window.copyKey('${escapeHtml(key)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" title="Copy key">
+              <button type="button" onclick="window.copyKey('${escapeHtml(key)}')" class="w-9 h-9 shrink-0 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-slate-500 transition" title="Sao chép key">
                 <i class="fa-regular fa-copy"></i>
               </button>
             </div>
 
-            <div class="space-y-1.5">${devHtml}</div>
+            <div class="space-y-1.5 flex-1">${devHtml}</div>
 
-            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
-              <button type="button" onclick="window.extendKey('${escapeHtml(key)}', 30)" class="px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 font-bold">+30 ngày</button>
-              <button type="button" onclick="window.extendKeyCustom('${escapeHtml(key)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 font-bold">Gia hạn tùy ý</button>
-              <button type="button" onclick="window.editMaxDevices('${escapeHtml(key)}')" class="px-3 py-1.5 rounded-xl bg-slate-700/50 hover:bg-slate-700 text-slate-200 font-bold">Sửa số máy</button>
-              <button type="button" onclick="window.toggleKey('${escapeHtml(key)}', ${lic.is_active === false})" class="px-3 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 font-bold">
-                ${lic.is_active === false ? "Mở khóa" : "Khóa key"}
+            <div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-slate-100">
+              <button type="button" onclick="window.extendKey('${escapeHtml(key)}', 30)" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] transition">+30 ngày</button>
+              <button type="button" onclick="window.extendKeyCustom('${escapeHtml(key)}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] transition">Gia hạn</button>
+              <button type="button" onclick="window.editMaxDevices('${escapeHtml(key)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">Số máy</button>
+              <button type="button" onclick="window.toggleKey('${escapeHtml(key)}', ${lic.is_active === false})" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[11px] transition">
+                ${lic.is_active === false ? "Mở khóa" : "Khóa"}
               </button>
-              <button type="button" onclick="window.deleteKey('${escapeHtml(key)}')" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 font-bold ml-auto">Xóa</button>
+              <button type="button" onclick="window.deleteKey('${escapeHtml(key)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] ml-auto transition">Xóa</button>
             </div>
           </div>`;
       }).join("");
     }
 
-    window.copyKey = (key) => {
-      navigator.clipboard?.writeText(key);
-      alert("Đã copy: " + key);
+    window.copyKey = async (key) => {
+      try {
+        await navigator.clipboard.writeText(key);
+        showToast("Đã copy: " + key);
+      } catch {
+        window.prompt("Sao chép key:", key);
+      }
     };
 
     window.extendKey = async (key, days) => {
@@ -323,6 +452,7 @@
         expires_at: new Date(base + days * 86400000).toISOString(),
         is_active: true
       });
+      showToast(`Đã gia hạn +${days} ngày`);
     };
 
     window.extendKeyCustom = async (key) => {
@@ -330,7 +460,7 @@
       if (raw === null) return;
       const days = Number(raw);
       if (!Number.isFinite(days) || days <= 0) {
-        alert("Số ngày không hợp lệ!");
+        showToast("Số ngày không hợp lệ!", true);
         return;
       }
       await window.extendKey(key, Math.floor(days));
@@ -344,10 +474,11 @@
       if (raw === null) return;
       const maxDevices = Number(raw);
       if (!Number.isFinite(maxDevices) || maxDevices < 1) {
-        alert("Số máy phải >= 1!");
+        showToast("Số máy phải >= 1!", true);
         return;
       }
       await update(ref(db, `licenses/${key}`), { max_devices: Math.floor(maxDevices) });
+      showToast("Đã cập nhật số máy tối đa");
     };
 
     window.toggleKey = async (key, nextActive) => {
@@ -362,16 +493,19 @@
           await update(metaRef, { status: active ? "ACTIVE" : "LOCKED" });
         }
       }
+      showToast(active ? "Đã mở khóa key" : "Đã khóa key");
     };
 
     window.removeDevice = async (key, slot) => {
       if (!confirm(`Gỡ thiết bị ${slot} khỏi key ${key}?`)) return;
       await remove(ref(db, `licenses/${key}/devices/${slot}`));
+      showToast("Đã gỡ thiết bị");
     };
 
     window.deleteKey = async (key) => {
       if (!confirm(`Xóa vĩnh viễn key ${key}?`)) return;
       await remove(ref(db, `licenses/${key}`));
+      showToast("Đã xóa key");
     };
 
     document.getElementById("export-csv-btn").addEventListener("click", () => {
