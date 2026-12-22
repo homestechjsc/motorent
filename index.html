@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="vi" id="app-html" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MOTORENT SYSTEM - Quản Lý Cho Thuê Xe Máy PWA</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#10b981">
+
+    <!-- Tailwind CSS & FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/pulltorefreshjs@0.1.22/dist/pulltorefresh.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              emerald: {
+                50: '#ecfdf5',
+                100: '#d1fae5',
+                500: '#10b981',
+                600: '#059669',
+                700: '#047857',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Third-Party Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .tab-section { display: none; }
+        .tab-section.active { display: block; animation: fadeIn 0.2s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .animate-slideUp { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="h-full bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white pb-24 md:pb-0">
+    <!-- MÀN HÌNH KÍCH HOẠT BẢN QUYỀN PHẦN MỀM -->
+    <div id="license-check-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-lg z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 space-y-5 shadow-2xl border border-emerald-200 text-center animate-fadeIn">
+            <div class="space-y-2">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl mx-auto flex items-center justify-center text-xl shadow-inner">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="text-base font-black text-slate-900 uppercase">Kích Hoạt Bản Quyền</h2>
+                <p class="text-xs text-slate-500">Phần mềm quản lý yêu cầu mã khách hàng và mã bản quyền hợp lệ theo số máy để tiếp tục sử dụng.</p>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <input type="text" id="activation-tenant-id" placeholder="Mã Khách Hàng (VD: KH0001)" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900 text-center outline-none focus:border-emerald-500 uppercase">
+                <input type="text" id="activation-key-input" placeholder="Nhập mã bản quyền (VD: MENT-2M-...)" class="w-full p-3.5 bg-slate-50 border-2 border-emerald-200 rounded-xl font-mono font-bold text-slate-900 text-center outline-none focus:border-emerald-500 uppercase">
+                <button type="button" onclick="verifyAndActivateLicense()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/30 transition text-xs">
+                    XÁC THỰC & KÍCH HOẠT MÁY NÀY
+                </button>
+            </div>
+            <div class="text-[11px] text-slate-400">
+                Hotline hỗ trợ bản quyền: <b class="text-slate-700">0906.255.788</b>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING ICON CẢNH BÁO BẢO MẬT / HẾT HẠN BẢN QUYỀN (GÓC PHẢI DƯỚI) -->
+    <div id="license-warning-float-btn" onclick="selectSubTab('license')" class="fixed right-5 bottom-20 md:bottom-6 z-40 hidden cursor-pointer animate-bounce" title="Bản quyền sắp hết hạn! Nhấp để xem chi tiết">
+        <div class="relative flex items-center justify-center w-12 h-12 bg-rose-600 hover:bg-rose-500 text-white rounded-full shadow-2xl border-2 border-white transition transform hover:scale-110 active:scale-95">
+            <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+            <span class="absolute top-0 right-0 w-3.5 h-3.5 bg-amber-400 rounded-full border-2 border-white animate-ping"></span>
+            <span class="absolute top-0 right-0 w-3.5 h-3.5 bg-amber-400 rounded-full border-2 border-white"></span>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH ĐĂNG NHẬP -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 space-y-6 shadow-2xl border border-emerald-100 animate-fadeIn">
+            <div class="text-center space-y-3">
+                <div class="p-2 bg-emerald-50 rounded-2xl inline-block border border-emerald-100">
+                    <img src="https://homestechjsc.vn/wp-content/uploads/2026/08/logo.png" alt="MotorEnt Logo" class="h-14 w-auto mx-auto object-contain">
+                </div>
+                <div>
+                    <h2 class="text-lg font-black text-slate-900 tracking-tight">MOTORENT SYSTEM</h2>
+                    <p class="text-xs font-semibold text-emerald-600">Phần mềm quản lý cho thuê xe máy</p>
+                </div>
+            </div>
+
+            <form id="login-form" class="space-y-4 text-xs">
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Mã Khách Hàng (Mã bãi xe)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-building absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600"></i>
+                        <input type="text" id="login-tenant-id" placeholder="VD: KH0001 (để trống nếu đã kích hoạt)" class="w-full pl-9 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900 uppercase outline-none focus:border-emerald-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Số điện thoại / Mã NV</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600"></i>
+                        <input type="text" id="login-phone" required placeholder="Nhập SĐT..." class="w-full pl-9 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-bold text-slate-700 block mb-1">Mật khẩu</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600"></i>
+                        <input type="password" id="login-password" required placeholder="******" class="w-full pl-9 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div id="login-error-msg" class="text-rose-600 text-xs font-bold text-center hidden"></div>
+
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl text-xs shadow-lg shadow-emerald-600/30 transition">
+                    ĐĂNG NHẬP HỆ THỐNG
+                </button>
+            </form>
+            <div class="text-center pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                <p>Hotline hỗ trợ: <b class="text-slate-700">0906.255.788</b> (Mr Bảo)</p>
+                <p>Website: <a href="https://homestechjsc.vn" target="_blank" class="text-emerald-600 font-bold hover:underline">homestechjsc.vn</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP APP BAR -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md text-slate-800 border-b border-slate-200/80 px-4 py-2 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3">
+            <img src="https://homestechjsc.vn/wp-content/uploads/2026/08/logo.png" class="w-16 h-16 md:w-20 md:h-20 object-contain rounded-xl bg-white p-1 shadow" alt="MotorEnt">
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight text-slate-900">
+                    Motor<span class="text-emerald-800">Ent</span>
+                </h1>
+                <p class="text-xs text-slate-500">App quản lý cho thuê xe chuyên nghiệp</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span id="header-tenant-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-mono font-bold">KH----</span>
+            <span id="header-user-name" class="text-xs font-bold text-emerald-600 hidden sm:inline">Đang tải...</span>
+            <button type="button" onclick="handleLogout()" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-rose-600 border border-slate-200 flex items-center justify-center text-sm transition active:scale-95" title="Đăng xuất">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-md md:max-w-7xl mx-auto p-4 md:p-6 space-y-4">
+
+        <!-- 1. DASHBOARD OVERVIEW -->
+        <section id="tab-content-dashboard" class="tab-section active space-y-3">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <span class="text-[10px] font-extrabold uppercase text-slate-400">TỔNG XE / BÃI</span>
+                    <h3 id="count-total" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+                </div>
+                <div class="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200/80 shadow-sm flex flex-col justify-between">
+                    <span class="text-[10px] font-extrabold uppercase text-emerald-700">XE SẴN SÀNG</span>
+                    <h3 id="count-available" class="text-2xl font-black text-emerald-600 mt-1">0</h3>
+                </div>
+                <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/80 shadow-sm flex flex-col justify-between">
+                    <span class="text-[10px] font-extrabold uppercase text-amber-700">ĐANG THUÊ / QUÁ HẠN</span>
+                    <h3 id="count-rented" class="text-2xl font-black text-amber-600 mt-1">0</h3>
+                </div>
+                <div class="bg-blue-50/60 p-4 rounded-2xl border border-blue-200/80 shadow-sm flex flex-col justify-between">
+                    <span class="text-[10px] font-extrabold uppercase text-blue-700">DOANH THU THÁNG</span>
+                    <h3 id="count-monthly-revenue" class="text-xl font-black text-blue-600 mt-1">0 đ</h3>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                    <h4 class="font-bold text-xs uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Xe Phải Thu Hồi Hôm Nay & Quá Hạn
+                    </h4>
+                    <span id="dash-return-total-badge" class="bg-rose-50 text-rose-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-rose-200">0 xe</span>
+                </div>
+                <div class="space-y-2" id="dash-today-returns-list"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-emerald-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-day"></i> LỊCH GIAO XE HÔM NAY
+                </h4>
+                <div class="divide-y divide-slate-100" id="dash-today-dispatch-list"></div>
+            </div>
+        </section>
+
+        <!-- 2. QUẢN LÝ XE -->
+        <section id="tab-content-cars" class="tab-section space-y-3">
+            <div class="flex gap-2 items-center">
+                <input type="text" id="car-search-input" placeholder="🔍 Tìm theo biển số, hãng xe, model..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 shadow-sm">
+                <button type="button" onclick="openAddCarModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Thêm xe</span>
+                </button>
+            </div>
+            <div id="car-card-container" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 3. QUẢN LÝ KHÁCH HÀNG -->
+        <section id="tab-content-customers" class="tab-section space-y-3">
+            <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div>
+                    <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Hồ Sơ Khách Hàng</h4>
+                    <p class="text-[10px] text-slate-400">Danh sách định danh & lịch sử thuê xe</p>
+                </div>
+                <button type="button" onclick="openAddCustomerModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1">
+                    <i class="fa-solid fa-user-plus text-xs"></i>
+                    <span>Thêm khách</span>
+                </button>
+            </div>
+
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="customer-search-input" placeholder="🔍 Tìm theo tên, số điện thoại, CCCD..." class="w-full pl-8 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 shadow-sm">
+            </div>
+
+            <div id="customer-card-container" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 4. ĐẶT XE & ĐƠN XE -->
+        <section id="tab-content-bookings" class="tab-section space-y-3">
+            <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div>
+                    <h4 class="font-bold text-xs text-slate-800 uppercase">Danh sách đơn thuê xe</h4>
+                    <p class="text-[10px] text-slate-400">Quản lý đơn cọc, giao xe và lịch trình</p>
+                </div>
+                <button type="button" onclick="openBookingModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1 shadow-sm transition">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>Tạo đơn</span>
+                </button>
+            </div>
+
+            <div id="booking-card-container" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 8. QUẢN LÝ BẢO DƯỠNG & CẢNH BÁO -->
+        <section id="tab-content-maintenance" class="tab-section space-y-3">
+            <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div>
+                    <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Quản Lý Bảo Dưỡng & Giấy Tờ</h4>
+                    <p class="text-[10px] text-slate-400">Cảnh báo thay nhớt, đăng kiểm & bảo hiểm</p>
+                </div>
+                <button type="button" onclick="openMaintenanceModal()" class="bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1">
+                    <i class="fa-solid fa-screwdriver-wrench text-xs"></i>
+                    <span>Tạo phiếu bảo dưỡng</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+                <button type="button" onclick="filterMaintenance('ALL')" id="maint-btn-all" class="p-2 bg-slate-900 text-white rounded-xl font-bold text-center shadow-sm">Tất cả</button>
+                <button type="button" onclick="filterMaintenance('KM')" id="maint-btn-km" class="p-2 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-center shadow-sm">Theo Km (Nhớt)</button>
+                <button type="button" onclick="filterMaintenance('DATE')" id="maint-btn-date" class="p-2 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-center shadow-sm">Bảo hiểm</button>
+            </div>
+
+            <div id="maintenance-alerts-container" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 9. THU CHI & SỔ QUỸ -->
+        <section id="tab-content-finance" class="tab-section space-y-3">
+            <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div>
+                    <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Sổ Quỹ Thu / Chi</h4>
+                    <p class="text-[10px] text-slate-400">Theo dõi dòng tiền thu chi bến bãi</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openAuditLogsModal()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs px-2.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1" title="Xem Nhật Ký Thay Đổi">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="hidden sm:inline">Nhật ký</span>
+                    </button>
+                    <button type="button" onclick="openCashflowModal()" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Tạo phiếu</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="cf-filter-keyword" placeholder="🔍 Tìm nội dung, mã phiếu, người tạo..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Loại phiếu</label>
+                        <select id="cf-filter-type" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-semibold text-slate-700 outline-none">
+                            <option value="ALL">-- Tất cả loại --</option>
+                            <option value="INCOME">Phiếu Thu (+)</option>
+                            <option value="EXPENSE">Phiếu Chi (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Hình thức</label>
+                        <select id="cf-filter-method" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-semibold text-slate-700 outline-none">
+                            <option value="ALL">-- Tất cả hình thức --</option>
+                            <option value="CASH">Tiền mặt</option>
+                            <option value="BANK">Chuyển khoản</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Từ ngày</label>
+                        <input type="date" id="cf-filter-date-from" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-1.5 text-xs font-semibold text-slate-700 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Đến ngày</label>
+                        <input type="date" id="cf-filter-date-to" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-1.5 text-xs font-semibold text-slate-700 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-emerald-50/80 border border-emerald-200/80 p-2.5 rounded-xl">
+                    <span class="text-[10px] text-emerald-700 font-bold uppercase">Tổng Thu</span>
+                    <div id="cf-summary-income" class="font-black text-emerald-700 text-sm mt-0.5">0 đ</div>
+                </div>
+                <div class="bg-rose-50/80 border border-rose-200/80 p-2.5 rounded-xl">
+                    <span class="text-[10px] text-rose-700 font-bold uppercase">Tổng Chi</span>
+                    <div id="cf-summary-expense" class="font-black text-rose-700 text-sm mt-0.5">0 đ</div>
+                </div>
+            </div>
+
+            <div id="finance-history-list" class="space-y-2 text-xs"></div>
+        </section>
+
+        <!-- 10. BÁO CÁO KINH DOANH NÂNG CAO -->
+        <section id="tab-content-reports" class="tab-section space-y-4">
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Báo Cáo Hiệu Quả Kinh Doanh</h4>
+                        <p class="text-[10px] text-slate-400">Phân tích doanh thu, chi phí, lợi nhuận & công suất bến bãi</p>
+                    </div>
+                    <button type="button" onclick="exportReportPDF()" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition">
+                        <i class="fa-solid fa-file-pdf text-rose-400"></i> Xuất Báo Cáo
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                    <select id="rpt-filter-range" onchange="handleReportRangeChange()" class="col-span-2 md:col-span-1 bg-slate-50 border border-slate-200 rounded-xl p-2 font-bold text-slate-700 outline-none">
+                        <option value="THIS_MONTH" selected>Tháng này</option>
+                        <option value="LAST_MONTH">Tháng trước</option>
+                        <option value="7_DAYS">7 ngày gần nhất</option>
+                        <option value="CUSTOM">Khoảng ngày tùy chọn...</option>
+                    </select>
+                    
+                    <div id="rpt-custom-dates" class="col-span-2 grid grid-cols-2 gap-2 hidden">
+                        <input type="date" id="rpt-date-from" onchange="renderAdvancedReports()" class="bg-slate-50 border border-slate-200 rounded-xl p-1.5 font-medium text-slate-700 outline-none">
+                        <input type="date" id="rpt-date-to" onchange="renderAdvancedReports()" class="bg-slate-50 border border-slate-200 rounded-xl p-1.5 font-medium text-slate-700 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div class="bg-white p-3.5 rounded-2xl border border-emerald-100 shadow-sm">
+                    <span class="text-[10px] font-bold text-emerald-600 uppercase">Tổng Doanh Thu</span>
+                    <div id="rpt-kpi-revenue" class="text-lg font-black text-emerald-600 mt-1">0 đ</div>
+                    <span class="text-[9px] text-slate-400">Từ các hợp đồng đã chốt</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-rose-100 shadow-sm">
+                    <span class="text-[10px] font-bold text-rose-600 uppercase">Tổng Chi Phí</span>
+                    <div id="rpt-kpi-expense" class="text-lg font-black text-rose-600 mt-1">0 đ</div>
+                    <span class="text-[9px] text-slate-400">Bảo dưỡng & Chi vận hành</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-blue-100 shadow-sm">
+                    <span class="text-[10px] font-bold text-blue-600 uppercase">Lợi Nhuận Ròng</span>
+                    <div id="rpt-kpi-profit" class="text-lg font-black text-blue-600 mt-1">0 đ</div>
+                    <span class="text-[9px] text-slate-400">Doanh thu - Chi phí</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-2xl border border-amber-100 shadow-sm">
+                    <span class="text-[10px] font-bold text-amber-600 uppercase">Công Suất Xe</span>
+                    <div id="rpt-kpi-occupancy" class="text-lg font-black text-amber-600 mt-1">0%</div>
+                    <span class="text-[9px] text-slate-400">Tỷ lệ xe đang chạy</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                    <h5 class="font-bold text-xs uppercase tracking-wider text-slate-800">Xu Hướng Doanh Thu vs Chi Phí</h5>
+                    <div class="h-56"><canvas id="revenueChart"></canvas></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+                    <h5 class="font-bold text-xs uppercase tracking-wider text-slate-800">Cơ Cấu Doanh Thu Theo Loại Xe</h5>
+                    <div class="h-56"><canvas id="statusChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <h5 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-trophy text-amber-500"></i> Top 5 Xe Doanh Thu Cao Nhất
+                    </h5>
+                    <div id="rpt-top-cars-list" class="divide-y divide-slate-100"></div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <h5 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-crown text-amber-500"></i> Top 5 Khách Hàng Chi Tiêu Nhiều Nhất
+                    </h5>
+                    <div id="rpt-top-customers-list" class="divide-y divide-slate-100"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 11. PHÂN QUYỀN NHÂN VIÊN -->
+        <section id="tab-content-staff" class="tab-section space-y-3">
+            <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div>
+                    <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Tài Khoản Nhân Viên</h4>
+                    <p class="text-[10px] text-slate-400">Quản lý tài khoản, vai trò & phân quyền</p>
+                </div>
+                <button type="button" onclick="openAddStaffModal()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs px-3.5 py-2 rounded-xl font-bold shadow-sm transition flex items-center gap-1">
+                    <i class="fa-solid fa-user-plus text-xs"></i>
+                    <span>Thêm nhân viên</span>
+                </button>
+            </div>
+
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="staff-search-input" placeholder="🔍 Tìm tên, số điện thoại, vai trò..." class="w-full pl-8 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 shadow-sm">
+            </div>
+
+            <div id="staff-card-container" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 12. TAB CÀI ĐẶT HỆ THỐNG & TELEGRAM BOT -->
+        <section id="tab-content-settings" class="tab-section space-y-4">
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Cài Đặt Hệ Thống & Tự Động Hóa</h4>
+                <p class="text-[10px] text-slate-400">Cấu hình tham số bảo dưỡng, bot Telegram & chính sách bến bãi</p>
+            </div>
+
+            <form id="settings-form" class="space-y-4 text-xs pb-20">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <h5 class="font-bold text-slate-900 border-b pb-2 flex items-center gap-1.5 text-xs uppercase">
+                        <i class="fa-solid fa-wrench text-amber-500"></i> Định Mức Bảo Dưỡng & Cảnh Báo Xe
+                    </h5>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Thay nhớt máy (Km)</label>
+                            <input type="number" id="set-oil-interval" required value="2000" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Cảnh báo trước mốc (Km)</label>
+                            <input type="number" id="set-oil-warning-before" required value="300" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-amber-600">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Thay nhớt lap (Km)</label>
+                            <input type="number" id="set-gear-oil-interval" required value="6000" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Báo trước Bảo hiểm (Ngày)</label>
+                            <input type="number" id="set-insurance-warning-days" required value="15" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <h5 class="font-bold text-slate-900 border-b pb-2 flex items-center gap-1.5 text-xs uppercase">
+                        <i class="fa-paper-plane text-blue-500 fa-solid"></i> Cấu Hình Bot Thông Báo Telegram
+                    </h5>
+
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Telegram Bot Token</label>
+                        <input type="text" id="set-telegram-token" placeholder="VD: 123456789:ABCdefGhIJKlmNoPQ..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 items-end">
+                        <div class="col-span-2">
+                            <label class="font-semibold text-slate-700 block mb-1">Chat ID / Group ID Nhận Tin</label>
+                            <input type="text" id="set-telegram-chatid" placeholder="VD: -100123456789" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800">
+                        </div>
+                        <button type="button" onclick="testTelegramBot()" class="py-2.5 px-3 bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 font-bold rounded-xl active:scale-95 transition whitespace-nowrap">
+                            Test Bot 📲
+                        </button>
+                    </div>
+
+                    <div class="space-y-2 pt-1 border-t border-slate-100">
+                        <span class="font-bold text-[11px] text-slate-600 uppercase block">Bật thông báo tự động:</span>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" id="set-notify-booking" checked class="w-4 h-4 text-emerald-600 rounded">
+                                <span>Thông báo khi có đơn cọc mới</span>
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" id="set-notify-dispatch" checked class="w-4 h-4 text-emerald-600 rounded">
+                                <span>Thông báo khi Bàn giao xe</span>
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" id="set-notify-return" checked class="w-4 h-4 text-emerald-600 rounded">
+                                <span>Thông báo khi Trả xe & Quyết toán</span>
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" id="set-notify-overdue" checked class="w-4 h-4 text-emerald-600 rounded">
+                                <span>Báo xe quá hạn & Đến hạn trả</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <h5 class="font-bold text-slate-900 border-b pb-2 flex items-center gap-1.5 text-xs uppercase">
+                        <i class="fa-solid fa-calculator text-emerald-600"></i> Cấu Hình Chính Sách Phụ Phí
+                    </h5>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Phí thiếu xăng (đ/vạch)</label>
+                            <input type="text" id="set-fuel-surcharge-rate" value="20.000" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-slate-700 block mb-1">Phí vượt Km (đ/km)</label>
+                            <input type="text" id="set-km-surcharge-rate" value="3.000" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl shadow-lg transition">
+                    LƯU CẤU HÌNH HỆ THỐNG
+                </button>
+            </form>
+        </section>
+
+        <!-- LỊCH SỬ HỢP ĐỒNG & TRA CỨU ĐƠN VẬN HÀNH -->
+        <section id="tab-content-history" class="tab-section space-y-3">
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-xs uppercase text-slate-800 tracking-wider">Lịch Sử & Vòng Đời Hợp Đồng</h4>
+                        <p class="text-[10px] text-slate-400">Tra cứu hợp đồng đang chạy, đã hoàn tất & lịch sử gia hạn</p>
+                    </div>
+                    <span id="history-total-badge" class="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">0 đơn</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                    <div class="relative md:col-span-2">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="history-search-input" oninput="renderHistoryCards()" placeholder="🔍 Tìm theo mã HĐ, tên khách, SĐT, biển số xe..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-800 outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <select id="history-filter-status" onchange="renderHistoryCards()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 font-bold text-slate-700 outline-none">
+                            <option value="ALL">-- Tất cả trạng thái --</option>
+                            <option value="ACTIVE">Đang chạy (Đã giao xe)</option>
+                            <option value="COMPLETED">Đã hoàn tất / Trả xe</option>
+                            <option value="CONFIRMED">Chờ lấy xe</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="history-card-container" class="space-y-2.5 text-xs"></div>
+        </section>
+
+        <!-- TAB THÔNG TIN BẢN QUYỀN RIÊNG BIỆT -->
+        <section id="tab-content-license" class="tab-section space-y-4">
+            <div class="bg-gradient-to-br from-white to-slate-50 p-5 rounded-3xl border border-emerald-100 shadow-xl shadow-slate-100 space-y-4 max-w-xl mx-auto">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base shadow-inner">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-xs text-slate-900 uppercase tracking-wider">Chi Tiết Bản Quyền Phần Mềm</h3>
+                            <p class="text-[10px] text-slate-400 font-medium">MotorEnt License Protection</p>
+                        </div>
+                    </div>
+                    <span id="info-lic-status" class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-extrabold flex items-center gap-1 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Đang hoạt động
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm space-y-1 md:col-span-2">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Mã Khách Hàng (Tenant ID)</span>
+                        <b id="info-lic-tenant-id" class="font-mono text-slate-900 text-sm tracking-wide select-all block">--</b>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm space-y-1">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Mã Key Đang Sử Dụng</span>
+                        <b id="info-lic-key" class="font-mono text-emerald-700 text-sm tracking-wide select-all block">Đang tải...</b>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm space-y-1">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Gói Dịch Vụ</span>
+                        <b id="info-lic-package" class="text-slate-800 text-xs block">--</b>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm space-y-1">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Ngày Kích Hoạt</span>
+                        <b id="info-lic-created" class="text-slate-800 font-mono text-xs block">--</b>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm space-y-1">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block">Thời Hạn Hết Hạn</span>
+                        <b id="info-lic-expires" class="text-rose-600 font-mono text-xs block">--</b>
+                    </div>
+                </div>
+
+                <div class="pt-1 space-y-2">
+                    <a href="tel:0906255788" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-2xl transition text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-[0.98]">
+                        <i class="fa-solid fa-phone-volume text-sm animate-bounce"></i> Liên hệ gia hạn ngay: 0906.255.788
+                    </a>
+                    <p class="text-[10px] text-slate-400 text-center italic">Gói dịch vụ sẽ tự động cập nhật thời hạn mới ngay khi được quản trị viên gia hạn trên hệ thống.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL GIA HẠN HỢP ĐỒNG (EXTENSION MODAL) -->
+    <div id="extend-booking-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 space-y-3 border border-slate-200 shadow-2xl">
+            <div class="flex justify-between border-b pb-2">
+                <h3 class="font-bold text-xs uppercase text-slate-900">Gia Hạn Hợp Đồng Thuê Xe</h3>
+                <button type="button" onclick="closeExtendModal()" class="text-slate-400">&times;</button>
+            </div>
+            <form id="extend-booking-form" class="space-y-3 text-xs">
+                <input type="hidden" id="extend-booking-id">
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1 text-slate-600">
+                    <div>Mã HĐ: <b id="ext-view-id" class="text-emerald-600 font-mono">--</b></div>
+                    <div>Khách hàng: <b id="ext-view-cust" class="text-slate-900">--</b></div>
+                    <div>Hạn trả cũ: <b id="ext-view-olddate" class="text-slate-900">--</b></div>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700 block mb-1">Chọn thời gian trả xe mới (*)</label>
+                    <input type="datetime-local" id="extend-new-end-date" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 outline-none">
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700 block mb-1">Phí phát sinh gia hạn thêm (VNĐ)</label>
+                    <input type="text" id="extend-extra-amount" value="0" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700 block mb-1">Lý do / Ghi chú gia hạn</label>
+                    <input type="text" id="extend-note" placeholder="Khách thuê thêm 2 ngày..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg transition">
+                    XÁC NHẬN GIA HẠN HĐ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TẠO / SỬA PHIẾU THU CHI -->
+    <div id="cashflow-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 space-y-3 border border-slate-200 shadow-2xl">
+            <div class="flex justify-between border-b pb-2">
+                <h3 id="cashflow-modal-title" class="font-bold text-xs uppercase text-slate-900">Tạo Phiếu Thu / Chi</h3>
+                <button type="button" onclick="closeCashflowModal()" class="text-slate-400">&times;</button>
+            </div>
+            <form id="cashflow-form" class="space-y-3 text-xs">
+                <input type="hidden" id="cf-edit-id" value="">
+                <div>
+                    <label class="font-semibold text-slate-700">Loại phiếu</label>
+                    <select id="cf-type" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold">
+                        <option value="INCOME">Phiếu Thu (+)</option>
+                        <option value="EXPENSE">Phiếu Chi (-)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700">Số tiền (VNĐ)</label>
+                    <input type="text" id="cf-amount" required class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700">Hình thức thanh toán</label>
+                    <select id="cf-method" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                        <option value="CASH">Tiền mặt</option>
+                        <option value="BANK">Chuyển khoản</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700">Nội dung thu chi (*)</label>
+                    <input type="text" id="cf-note" required placeholder="Nội dung chi tiết..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg">LƯU PHIẾU THU CHI</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL XEM NHẬT KÝ THAY ĐỔI (AUDIT LOGS) -->
+    <div id="audit-logs-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 shadow-2xl border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Nhật Ký Thay Đổi & Kiểm Soát (Audit Logs)</h3>
+                    <p class="text-[10px] text-slate-400">Lịch sử tạo, chỉnh sửa, xóa phiếu thu/chi & hợp đồng</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="clearAllAuditLogs()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1.5 rounded-xl font-bold text-[10px] transition flex items-center gap-1 shadow-sm" title="Xóa toàn bộ lịch sử log">
+                        <i class="fa-solid fa-trash-can"></i> Xóa tất cả
+                    </button>
+                    <button type="button" onclick="closeAuditLogsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm hover:bg-slate-200 transition">&times;</button>
+                </div>
+            </div>
+            <div id="audit-logs-list" class="space-y-2.5 text-xs max-h-[65vh] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CHI TIẾT XE / THÊM & SỬA XE -->
+    <div id="car-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="modal-title" class="font-bold text-sm text-slate-900">Cấu hình xe</h3>
+                <button type="button" onclick="closeCarModal()" class="text-slate-400 text-lg">&times;</button>
+            </div>
+            <form id="car-form" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Biển số (*)</label>
+                        <input type="text" id="car-id" required placeholder="VD: 29A1-12345" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Tên dòng xe (*)</label>
+                        <input type="text" id="car-name" required placeholder="VD: Honda Vision 2023" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Hãng xe</label>
+                        <input type="text" id="car-brand" placeholder="Honda / Yamaha..." class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Loại xe</label>
+                        <select id="car-type" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                            <option value="Tay ga">Xe Tay Ga</option>
+                            <option value="Xe số">Xe Số</option>
+                            <option value="Côn tay">Xe Côn Tay</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Giá thuê / Giờ</label>
+                        <input type="text" id="car-price-hour" value="30.000" class="money-input w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Giá thuê / Ngày (*)</label>
+                        <input type="text" id="car-price" required value="150.000" class="money-input w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Giá thuê / Tuần</label>
+                        <input type="text" id="car-price-week" value="900.000" class="money-input w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Giá thuê / Tháng</label>
+                        <input type="text" id="car-price-month" value="3.000.000" class="money-input w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Odo hiện tại (Km)</label>
+                        <input type="number" id="car-odometer" required value="12000" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Mức nhiên liệu (%)</label>
+                        <input type="number" id="car-fuel" value="80" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Số khung</label>
+                        <input type="text" id="car-frame-num" placeholder="Số khung..." class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Số máy</label>
+                        <input type="text" id="car-engine-num" placeholder="Số máy..." class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900">
+                    </div>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700">Hạn bảo hiểm & Đăng kiểm</label>
+                    <input type="date" id="car-insurance" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                </div>
+                <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-bold rounded-2xl shadow-lg">LƯU THÔNG TIN XE</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL GIAO XE -->
+    <div id="dispatch-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-sm text-slate-900">Giao Xe - Checklist & Ký Hợp Đồng</h3>
+                <button type="button" onclick="closeDispatchModal()" class="text-slate-400 text-lg hover:text-slate-700 transition">&times;</button>
+            </div>
+
+            <form id="dispatch-form" class="space-y-4 text-xs">
+                <input type="hidden" id="dispatch-booking-id">
+                <div class="bg-slate-50 border border-slate-200 p-3 rounded-2xl space-y-2">
+                    <div class="space-y-0.5">
+                        <label class="font-bold flex justify-between items-center text-slate-700">
+                            <span>1. Quét QR Code trên xe</span>
+                            <span id="qr-result-text" class="text-emerald-600 font-mono text-xs">Chưa quét</span>
+                        </label>
+                        <p class="text-[10px] text-slate-400 italic">Tính năng giúp xác định giao đúng xe khi khách đặt</p>
+                    </div>
+                    <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-200 min-h-[140px] hidden"></div>
+                    <div class="flex gap-2">
+                        <button type="button" id="qr-toggle-btn" onclick="toggleQrScanner()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-qrcode"></i> Bật camera quét QR
+                        </button>
+                        <button type="button" id="qr-stop-btn" onclick="stopQrScanner()" class="py-2 px-3 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 rounded-xl text-xs font-bold transition hidden">
+                            Đóng camera
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label class="font-bold text-rose-600 block">2. Số CCCD / CMND (*)</label>
+                        <button type="button" onclick="toggleCccdScanner()" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 transition flex items-center gap-1">
+                            <i class="fa-solid fa-id-card"></i> Quét mã CCCD
+                        </button>
+                    </div>
+                    <input type="text" id="dispatch-customer-cccd" required placeholder="Nhập hoặc quét số CCCD..." class="w-full p-2.5 bg-slate-50 border-2 border-rose-200 rounded-xl font-bold text-slate-900 outline-none focus:border-emerald-500">
+                    <div id="cccd-scanner-container" class="hidden space-y-2 pt-2">
+                        <div id="cccd-reader" class="w-full rounded-xl overflow-hidden bg-slate-200 min-h-[120px]"></div>
+                        <button type="button" onclick="stopCccdScanner()" class="w-full py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-[11px] font-bold transition">Đóng camera quét</button>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 p-3 rounded-2xl space-y-2">
+                    <label class="font-bold block text-slate-700">3. Checklist & Chụp ảnh hiện trạng xe</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <span class="text-slate-400">Km giao</span>
+                            <input type="number" id="dispatch-km" value="0" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                        </div>
+                        <div>
+                            <span class="text-slate-400">Xăng còn (%)</span>
+                            <input type="number" id="dispatch-fuel" value="80" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+                        </div>
+                    </div>
+                    <input type="file" id="dispatch-photos" accept="image/*" capture="environment" class="hidden" onchange="handleDispatchPhotosSelected(event)">
+                    <button type="button" onclick="triggerPhotoCapture()" class="w-full py-2.5 bg-slate-900 border border-slate-800 text-white font-semibold rounded-xl active:scale-95 transition">
+                        <i class="fa-solid fa-camera mr-1"></i> Chụp ảnh hiện trạng xe (Tối đa 3 hình)
+                    </button>
+                    <div id="dispatch-photo-preview" class="grid grid-cols-4 gap-1.5 pt-1">
+                        <span class="col-span-4 text-[10px] text-slate-400 text-center italic">Chưa có ảnh chụp nào được chọn.</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 p-3 rounded-2xl space-y-2">
+                    <div class="flex justify-between">
+                        <label class="font-bold text-slate-700">4. Chữ ký người thuê</label>
+                        <button type="button" onclick="clearDispatchSig()" class="text-rose-600 font-bold">Xóa ký lại</button>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl bg-slate-50 overflow-hidden">
+                        <canvas id="dispatch-sig-pad" class="w-full h-28 touch-none"></canvas>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="exportContractPDF(document.getElementById('dispatch-booking-id').value)" class="w-1/2 py-3 bg-slate-800 text-white font-bold rounded-2xl active:scale-95 transition">XUẤT HD PDF</button>
+                    <button type="submit" class="w-1/2 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl">BÀN GIAO XE</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TẠO ĐƠN THUÊ XE -->
+    <div id="booking-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-sm text-slate-900">Lập hợp đồng thuê xe mới</h3>
+                <button type="button" onclick="closeBookingModal()" class="text-slate-400 text-lg">&times;</button>
+            </div>
+            
+            <form id="booking-form" class="space-y-3 text-xs">
+                <div>
+                    <label class="font-semibold text-slate-700">Số điện thoại (*)</label>
+                    <input type="text" id="book-customer-phone" required placeholder="Nhập SĐT..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+                    <span id="customer-match-badge" class="text-[10px] mt-0.5 block"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Họ tên khách (*)</label>
+                        <input type="text" id="book-customer-name" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">CCCD</label>
+                        <input type="text" id="book-customer-id" placeholder="Cập nhật sau" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                </div>
+                <div class="relative">
+                    <label class="font-semibold text-slate-700">Xe chọn (*)</label>
+                    <input type="text" id="book-car-search" required placeholder="Gõ biển số hoặc dòng xe..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                    <input type="hidden" id="book-selected-car-id">
+                    <input type="hidden" id="book-selected-car-odo">
+                    <div id="edit-book-car-dropdown" class="absolute left-0 right-0 bg-white border border-slate-200 rounded-xl shadow-xl max-h-36 overflow-y-auto hidden z-50 divide-y divide-slate-100"></div>
+                    <div id="book-car-dropdown" class="absolute left-0 right-0 bg-white border border-slate-200 rounded-xl shadow-xl max-h-36 overflow-y-auto hidden z-50 divide-y divide-slate-100"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Giá thuê/ngày</label>
+                        <input type="text" id="book-live-price" required class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Tiền cọc giữ xe</label>
+                        <input type="text" id="book-deposit" value="0" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-amber-600">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Hình thức cọc</label>
+                        <select id="book-deposit-method" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold">
+                            <option value="CASH">Tiền mặt</option>
+                            <option value="BANK">Chuyển khoản</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Ngày nhận</label>
+                        <input type="datetime-local" id="book-start-date" required class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Ngày trả dự kiến</label>
+                        <input type="datetime-local" id="book-end-date" required class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                </div>
+                <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-100 flex justify-between items-center">
+                    <span class="font-semibold text-slate-700">Tạm tính:</span>
+                    <span id="book-total-display" class="font-black text-base text-emerald-700" data-total-value="0">0 đ</span>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg active:scale-95 transition">LẬP ĐƠN & GIỮ XE</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TRẢ XE & KẾT THÚC HỢP ĐỒNG -->
+    <div id="return-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 border border-slate-200 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Quyết Toán Trả Xe & Kết Thúc HĐ</h3>
+                    <p id="return-modal-id" class="text-[10px] text-emerald-600 font-mono font-bold">Mã HĐ: --</p>
+                </div>
+                <button type="button" onclick="closeReturnModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm">&times;</button>
+            </div>
+
+            <form id="return-form" class="space-y-3 text-xs">
+                <input type="hidden" id="return-booking-id">
+                <input type="hidden" id="return-car-id">
+
+                <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200 text-slate-700">
+                    <div>Khách hàng: <b id="ret-view-cust" class="text-slate-900 block">--</b></div>
+                    <div>Xe thuê: <b id="ret-view-car" class="text-emerald-600 block">--</b></div>
+                    <div>Tổng tiền HĐ: <b id="ret-view-baseprice" class="text-slate-900 block">0 đ</b></div>
+                    <div>Đã đặt cọc: <b id="ret-view-deposit" class="text-amber-600 block">0 đ</b></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Odo lúc giao (Km)</label>
+                        <input type="number" id="return-start-odo" disabled class="w-full p-2.5 bg-slate-100 border border-slate-200 rounded-xl font-bold text-slate-400">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-rose-600 block mb-1">Odo nhận về (*)</label>
+                        <input type="number" id="return-odometer" required placeholder="Nhập Odo hiện tại..." class="w-full p-2.5 bg-slate-50 border-2 border-rose-200 rounded-xl font-bold text-rose-600 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Phụ thu xăng thiếu (đ)</label>
+                        <input type="text" id="return-fuel-surcharge" value="0" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700 block mb-1">Phụ thu quá giờ / Km (đ)</label>
+                        <input type="text" id="return-time-surcharge" value="0" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-semibold text-slate-700 block mb-1">Phí hư hỏng / Trầy xước phát sinh (VNĐ)</label>
+                    <input type="text" id="return-surcharge" value="0" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
+                </div>
+
+                <div>
+                    <label class="font-semibold text-slate-700 block mb-1">Ghi chú kiểm tra tình trạng xe</label>
+                    <textarea id="return-notes" rows="2" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 outline-none" placeholder="Xe nguyên vẹn, không trầy xước..."></textarea>
+                </div>
+
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-center space-y-1">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase">Quyết toán thực tế</span>
+                    <div id="return-live-billing" class="text-xl font-black text-emerald-700">0 đ</div>
+                    <p id="return-live-subtext" class="text-[10px] text-slate-400">Đã trừ tiền đặt cọc trước của khách</p>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700 block mb-1">Hình thức thanh toán tiền thu thêm</label>
+                    <select id="return-payment-method" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                        <option value="CASH">Tiền mặt</option>
+                        <option value="BANK">Chuyển khoản</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl shadow-xl transition text-xs">
+                    XÁC NHẬN TRẢ XE & KẾT THÚC HĐ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL SỬA ĐƠN XE -->
+    <div id="edit-booking-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Chỉnh sửa đơn thuê xe</h3>
+                    <p id="edit-booking-id-title" class="text-[10px] text-emerald-600 font-mono font-bold">Mã HD: --</p>
+                </div>
+                <button type="button" onclick="closeEditBookingModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm">&times;</button>
+            </div>
+
+            <form id="edit-booking-form" class="space-y-3 text-xs">
+                <input type="hidden" id="edit-booking-id">
+                <div>
+                    <label class="font-semibold text-slate-700">Tên khách hàng (*)</label>
+                    <input type="text" id="edit-book-customer-name" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                </div>
+                <div class="relative space-y-1.5">
+                    <label class="font-semibold text-slate-700 block">Xe đang thuê / Đổi xe (*)</label>
+                    <div id="edit-car-display-box" onclick="toggleEditCarDropdown()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 cursor-pointer flex justify-between items-center">
+                        <span id="edit-car-current-label">Đang tải xe...</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                    </div>
+                    <div id="edit-car-dropdown-container" class="hidden space-y-2 p-2.5 bg-white border border-slate-200 rounded-2xl shadow-xl z-50">
+                        <input type="text" id="edit-car-filter-input" autocomplete="off" placeholder="🔍 Gõ để lọc nhanh biển số hoặc tên xe..." class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-emerald-500">
+                        <select id="edit-book-car-select" size="4" class="w-full p-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 outline-none cursor-pointer"></select>
+                    </div>
+                    <input type="hidden" id="edit-book-selected-car-id">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Tiền cọc giữ xe (VNĐ)</label>
+                        <input type="text" id="edit-book-deposit" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-amber-600">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Tổng tiền thuê (VNĐ)</label>
+                        <input type="text" id="edit-book-total" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Ngày giao xe</label>
+                        <input type="datetime-local" id="edit-book-start-date" required class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Ngày trả dự kiến</label>
+                        <input type="datetime-local" id="edit-book-end-date" required class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl text-xs shadow-lg transition">
+                    CẬP NHẬT ĐƠN XE
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM / SỬA KHÁCH HÀNG -->
+    <div id="customer-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="customer-modal-title" class="font-bold text-sm text-slate-900">Thêm hồ sơ khách hàng</h3>
+                <button type="button" onclick="closeCustomerModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm">&times;</button>
+            </div>
+            <form id="customer-form" class="space-y-3 text-xs">
+                <input type="hidden" id="cust-edit-mode" value="ADD">
+                <div>
+                    <label class="font-semibold text-slate-700">Số CCCD / Định danh (* Khóa chính)</label>
+                    <input type="text" id="cust-id" required placeholder="Nhập số CCCD/CMND..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Họ và tên (*)</label>
+                        <input type="text" id="cust-fullname" required placeholder="Nguyễn Văn A" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Số điện thoại (*)</label>
+                        <input type="text" id="cust-phone" required placeholder="0901234567..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Email</label>
+                        <input type="email" id="cust-email" placeholder="example@gmail.com" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Công ty / Cơ quan</label>
+                        <input type="text" id="cust-company" placeholder="Tên công ty..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                    </div>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700">Địa chỉ thường trú</label>
+                    <input type="text" id="cust-address" placeholder="Địa chỉ chi tiết..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700">Người giới thiệu</label>
+                    <input type="text" id="cust-referrer" placeholder="Tên người giới thiệu (nếu có)..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl text-xs shadow-lg transition">
+                    LƯU HỒ SƠ KHÁCH HÀNG
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM / SỬA NHÂN VIÊN -->
+    <div id="staff-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 shadow-2xl border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="staff-modal-title" class="font-bold text-sm text-slate-900">Tạo tài khoản nhân viên mới</h3>
+                <button type="button" onclick="closeStaffModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-sm">&times;</button>
+            </div>
+            <form id="staff-form" class="space-y-3 text-xs">
+                <input type="hidden" id="staff-edit-mode" value="ADD">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">SĐT đăng nhập (*)</label>
+                        <input type="text" id="staff-phone" required placeholder="0988xxx..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Họ và tên (*)</label>
+                        <input type="text" id="staff-fullname" required placeholder="Nguyễn Văn A" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Mật khẩu (*)</label>
+                        <input type="password" id="staff-password" required placeholder="******" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Trạng thái</label>
+                        <select id="staff-status" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                            <option value="ACTIVE">🟢 Đang hoạt động</option>
+                            <option value="LOCKED">🔴 Đã khóa tài khoản</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-2 border border-slate-200 p-3 rounded-2xl bg-slate-50">
+                    <label class="font-bold text-slate-700 block text-xs uppercase tracking-wider">Phân Quyền Truy Cập Chi Tiết</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                            <input type="checkbox" name="staff-perm" value="dashboard" class="w-4 h-4 text-emerald-600 rounded">
+                            <span>Tổng quan</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                            <input type="checkbox" name="staff-perm" value="cars" class="w-4 h-4 text-emerald-600 rounded">
+                            <span>Đội xe</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                            <input type="checkbox" name="staff-perm" value="bookings" class="w-4 h-4 text-emerald-600 rounded">
+                            <span>Đơn xe & Giao trả</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                            <input type="checkbox" name="staff-perm" value="customers" class="w-4 h-4 text-emerald-600 rounded">
+                            <span>Khách hàng</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                            <input type="checkbox" name="staff-perm" value="maintenance" class="w-4 h-4 text-emerald-600 rounded">
+                            <span>Bảo dưỡng</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                            <input type="checkbox" name="staff-perm" value="finance" class="w-4 h-4 text-emerald-600 rounded text-rose-600">
+                            <span class="font-bold text-rose-600">Thu chi (Sổ quỹ)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                            <input type="checkbox" name="staff-perm" value="reports" class="w-4 h-4 text-emerald-600 rounded text-rose-600">
+                            <span class="font-bold text-rose-600">Báo cáo doanh thu</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer">
+                            <input type="checkbox" name="staff-perm" value="staff" class="w-4 h-4 text-emerald-600 rounded text-rose-600">
+                            <span class="font-bold text-rose-600">Quản lý nhân viên</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-1.5 bg-white rounded-xl border border-slate-100 cursor-pointer col-span-2">
+                            <input type="checkbox" name="staff-perm" value="settings" class="w-4 h-4 text-emerald-600 rounded text-rose-600">
+                            <span class="font-bold text-rose-600">Cài đặt hệ thống & Telegram Bot</span>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold rounded-2xl text-xs shadow-lg transition">
+                    LƯU TÀI KHOẢN NHÂN VIÊN
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PHIẾU BẢO DƯỠNG -->
+    <div id="maintenance-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar p-5 space-y-4 border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-sm text-slate-900">Tạo phiếu bảo dưỡng xe</h3>
+                <button type="button" onclick="closeMaintenanceModal()" class="text-slate-400 text-lg">&times;</button>
+            </div>
+            <form id="maintenance-form" class="space-y-3 text-xs">
+                <div>
+                    <label class="font-semibold text-slate-700">Chọn xe bảo dưỡng (*)</label>
+                    <select id="maint-car-id" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Hạng mục</label>
+                        <select id="maint-type" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                            <option value="OIL">Thay nhớt máy / Nhớt lap</option>
+                            <option value="TIRE">Thay / Vỏ lốp & Phanh</option>
+                            <option value="INSURANCE">Gia hạn Bảo hiểm / Đăng kiểm</option>
+                            <option value="GENERAL">Sửa chữa tổng quát</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Chi phí (VNĐ)</label>
+                        <input type="text" id="maint-cost" required value="150.000" class="money-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-rose-600">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="font-semibold text-slate-700">Số Km hiện tại</label>
+                        <input type="number" id="maint-km" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-slate-700">Mốc Odo thay nhớt kế (Km)</label>
+                        <input type="number" id="maint-next-km" placeholder="Mặc định Odo + 2000" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-emerald-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700">Nội dung chi tiết</label>
+                    <input type="text" id="maint-note" placeholder="Thay nhớt Motul, kiểm tra phanh..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-2xl shadow-lg transition">
+                    XÁC NHẬN BẢO DƯỠNG & LƯU PHIẾU CHI
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar (4 + 1 Submenu) -->
+    <nav class="fixed bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md border border-slate-200/80 grid grid-cols-5 py-2.5 text-xs text-slate-400 font-semibold md:hidden z-40 shadow-2xl rounded-2xl">
+        <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center gap-1 text-emerald-600 font-bold">
+            <i class="fa-solid fa-chart-pie text-lg"></i>
+            <span>Tổng quan</span>
+        </button>
+        <button type="button" onclick="switchTab('cars')" id="nav-cars" class="flex flex-col items-center gap-1">
+            <i class="fa-solid fa-motorcycle text-lg"></i>
+            <span>Đội xe</span>
+        </button>
+        <button type="button" onclick="switchTab('bookings')" id="nav-bookings" class="flex flex-col items-center gap-1">
+            <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+            <span>Đơn xe</span>
+        </button>
+        <button type="button" onclick="switchTab('finance')" id="nav-finance" class="flex flex-col items-center gap-1">
+            <i class="fa-solid fa-wallet text-lg"></i>
+            <span>Thu chi</span>
+        </button>
+        <button type="button" onclick="openSubMenu()" id="nav-more" class="flex flex-col items-center gap-1">
+            <i class="fa-solid fa-bars text-lg"></i>
+            <span>Thêm</span>
+        </button>
+    </nav>
+
+    <!-- SUB-MENU BOTTOM SHEET -->
+    <div id="submenu-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-end justify-center transition-all duration-300">
+        <div class="absolute inset-0" onclick="closeSubMenu()"></div>
+        <div class="relative bg-white w-full rounded-t-3xl p-5 space-y-4 shadow-2xl z-10 animate-slideUp border-t border-slate-200">
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-2"></div>
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-sm text-slate-900">Danh Mục Mở Rộng</h3>
+                <button type="button" onclick="closeSubMenu()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-xs">&times;</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3 pt-1 pb-4">
+                <button type="button" onclick="selectSubTab('customers')" class="p-3 bg-slate-50 hover:bg-emerald-50 rounded-2xl flex flex-col items-center gap-2 border border-slate-100 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base"><i class="fa-solid fa-users"></i></div>
+                    <span class="text-[11px] font-bold text-slate-700">Khách hàng</span>
+                </button>
+                <button type="button" onclick="selectSubTab('maintenance')" class="p-3 bg-slate-50 hover:bg-amber-50 rounded-2xl flex flex-col items-center gap-2 border border-slate-100 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base"><i class="fa-solid fa-wrench"></i></div>
+                    <span class="text-[11px] font-bold text-slate-700">Bảo dưỡng</span>
+                </button>
+                <button type="button" onclick="selectSubTab('reports')" class="p-3 bg-slate-50 hover:bg-emerald-50 rounded-2xl flex flex-col items-center gap-2 border border-slate-100 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base"><i class="fa-solid fa-chart-line"></i></div>
+                    <span class="text-[11px] font-bold text-slate-700">Báo cáo</span>
+                </button>
+                <button type="button" onclick="selectSubTab('history')" class="p-3 bg-slate-50 hover:bg-emerald-50 rounded-2xl flex flex-col items-center gap-2 border border-slate-100 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <span class="text-[11px] font-bold text-slate-700">Lịch sử HD</span>
+                </button>
+                <button type="button" onclick="selectSubTab('staff')" class="p-3 bg-slate-50 hover:bg-rose-50 rounded-2xl flex flex-col items-center gap-2 border border-slate-100 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-base"><i class="fa-solid fa-user-gear"></i></div>
+                    <span class="text-[11px] font-bold text-slate-700">Nhân viên</span>
+                </button>
+                <button type="button" onclick="selectSubTab('settings')" class="p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl flex flex-col items-center gap-2 border border-slate-100 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center text-base"><i class="fa-solid fa-gear"></i></div>
+                    <span class="text-[11px] font-bold text-slate-700">Cài đặt</span>
+                </button>
+                <button type="button" onclick="selectSubTab('license')" class="p-3 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl flex flex-col items-center gap-2 border border-emerald-100 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base"><i class="fa-solid fa-shield-halved"></i></div>
+                    <span class="text-[11px] font-bold text-slate-700">Bản quyền</span>
+                </button>
+                <a href="hdsd.html" target="_blank" class="p-3 bg-blue-50/50 hover:bg-blue-50 rounded-2xl flex flex-col items-center gap-2 border border-blue-100 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-base"><i class="fa-solid fa-book-open"></i></div>
+                    <span class="text-[11px] font-bold text-slate-700">Hướng dẫn</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ĐỔI XE ĐANG THUÊ -->
+    <div id="change-car-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 space-y-4 border border-slate-200 shadow-2xl animate-fadeIn">
+            <div class="flex justify-between items-center border-b pb-2">
+                <div>
+                    <h3 class="font-bold text-xs uppercase text-slate-900">Đổi Xe Khách Đang Thuê (Sự Cố)</h3>
+                    <p id="change-car-hd-title" class="text-[10px] text-emerald-600 font-mono font-bold">Mã HĐ: --</p>
+                </div>
+                <button type="button" onclick="closeChangeCarModal()" class="text-slate-400 text-lg">&times;</button>
+            </div>
+            <form id="change-car-form" class="space-y-3 text-xs">
+                <input type="hidden" id="change-booking-id">
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1 text-slate-600">
+                    <div>Khách hàng: <b id="cc-view-cust" class="text-slate-900">--</b></div>
+                    <div>Xe cũ (Đang lỗi/hư): <b id="cc-view-oldcar" class="text-rose-600 font-mono">--</b></div>
+                </div>
+                <div class="relative space-y-1">
+                    <label class="font-semibold text-slate-700 block">Chọn xe thay thế mới (*)</label>
+                    <input type="text" id="cc-car-search" required autocomplete="off" placeholder="Gõ biển số hoặc tên xe mới..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 outline-none focus:border-emerald-500">
+                    <input type="hidden" id="cc-selected-car-id">
+                    <div id="cc-car-dropdown" class="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-36 overflow-y-auto hidden z-[999] divide-y divide-slate-100"></div>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700 block mb-1">Trạng thái xe cũ sau khi đổi</label>
+                    <select id="cc-old-car-status" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900">
+                        <option value="maintenance">Khóa bảo dưỡng (Xe hư hỏng)</option>
+                        <option value="available">Đưa về sẵn sàng ngay</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-semibold text-slate-700 block mb-1">Lý do đổi xe / Ghi chú sự cố (*)</label>
+                    <input type="text" id="cc-reason" required placeholder="VD: Hỏng lốp, chết máy giữa đường..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900">
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-2xl shadow-lg transition text-xs">
+                    XÁC NHẬN ĐỔI XE NGAY
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL XEM VÀ XUẤT QR CODE XE -->
+    <div id="car-qrcode-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl w-full max-w-xs p-5 space-y-4 border border-slate-200 shadow-2xl text-center animate-fadeIn">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-xs uppercase text-slate-900">Mã QR Định Danh Xe</h3>
+                <button type="button" onclick="closeCarQrModal()" class="text-slate-400 text-lg">&times;</button>
+            </div>
+            <div class="space-y-2">
+                <p class="text-xs text-slate-500">Biển số xe: <b id="qr-modal-car-id" class="text-emerald-600 font-mono text-sm">--</b></p>
+                <div id="car-qrcode-container" class="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex justify-center items-center inline-block mx-auto"></div>
+            </div>
+            <div class="space-y-2 pt-1">
+                <button type="button" onclick="downloadCarQrCode()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition text-xs shadow-md shadow-emerald-600/20">
+                    <i class="fa-solid fa-download mr-1"></i> Tải Ảnh QR Về Máy
+                </button>
+                <p class="text-[10px] text-slate-400 italic">In mã này ra decal và dán lên thân xe.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script PWA -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW Error:', err));
+      }
+    </script>
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

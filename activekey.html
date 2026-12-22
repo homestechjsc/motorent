@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotorEnt - Quản Lý Key Bản Quyền</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <div>
+        <h1 class="text-lg font-black text-emerald-400 tracking-wide">QUẢN LÝ KEY BẢN QUYỀN</h1>
+        <p class="text-xs text-slate-400">Đồng bộ trực tiếp <code class="text-slate-200">licenses/</code> và tự khởi tạo <code class="text-slate-200">tenants/{TENANT_ID}/meta</code> trên Firebase Realtime Database</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="export-csv-btn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 transition">
+          <i class="fa-solid fa-file-csv mr-1 text-emerald-400"></i> Xuất CSV
+        </button>
+        <span id="db-status" class="text-xs px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">Đang kết nối...</span>
+      </div>
+    </div>
+
+    <!-- Thống kê nhanh -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-slate-400">Tổng số key</p>
+        <p id="stat-total" class="text-xl font-black text-white mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-slate-400">Đang hoạt động</p>
+        <p id="stat-active" class="text-xl font-black text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-slate-400">Sắp hết hạn (≤ 3 ngày)</p>
+        <p id="stat-expiring" class="text-xl font-black text-amber-300 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-slate-400">Hết hạn / Đã khóa</p>
+        <p id="stat-blocked" class="text-xl font-black text-rose-400 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- Form tạo key mới -->
+    <form id="create-key-form" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 md:p-5 grid grid-cols-1 md:grid-cols-7 gap-3 items-end text-xs">
+      <div>
+        <label class="block text-slate-400 font-bold mb-1">Mã KH (tenant_id)</label>
+        <input id="lic-tenant-id" type="text" placeholder="VD: KH0110" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 font-mono uppercase outline-none focus:border-emerald-500" />
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-slate-400 font-bold mb-1">Khách hàng / Đại lý (*)</label>
+        <input id="lic-client" type="text" required placeholder="VD: Bãi xe Đà Lạt" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 font-bold mb-1">Thời hạn (ngày)</label>
+        <input id="lic-days" type="number" min="1" value="30" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 font-bold mb-1">Số máy tối đa</label>
+        <input id="lic-max-devices" type="number" min="1" value="2" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-slate-400 font-bold mb-1">Ghi chú</label>
+        <input id="lic-note" type="text" placeholder="VD: Gói cơ bản" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-500" />
+      </div>
+      <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+        <i class="fa-solid fa-key mr-1"></i> Tạo Key
+      </button>
+    </form>
+
+    <!-- Bộ lọc -->
+    <div class="flex flex-wrap gap-3 items-center justify-between text-xs">
+      <div class="flex flex-wrap gap-2 items-center flex-1">
+        <input id="lic-search" type="text" placeholder="Tìm theo mã key, tên khách, ghi chú, Device ID..." class="w-full md:w-80 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white outline-none focus:border-emerald-500" />
+        <select id="lic-status-filter" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white outline-none focus:border-emerald-500">
+          <option value="ALL">Tất cả trạng thái</option>
+          <option value="ACTIVE">Đang hoạt động</option>
+          <option value="EXPIRING">Sắp hết hạn (≤ 3 ngày)</option>
+          <option value="EXPIRED">Đã hết hạn</option>
+          <option value="LOCKED">Đã khóa</option>
+        </select>
+      </div>
+      <div class="text-slate-400">Hiển thị: <b id="lic-count" class="text-emerald-400">0</b> key</div>
+    </div>
+
+    <!-- Danh sách key -->
+    <div id="lic-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, get, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPqOEEIPaBsmoSHrxtjwiWBqRPKR_Z_hE",
+      authDomain: "dbchothuexe-31065.firebaseapp.com",
+      databaseURL: "https://dbchothuexe-31065-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "dbchothuexe-31065",
+      storageBucket: "dbchothuexe-31065.firebasestorage.app",
+      messagingSenderId: "643173690461",
+      appId: "1:643173690461:web:8b255b8c9c10a9364331b4",
+      measurementId: "G-PZW3F3GGFJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const licensesRef = ref(db, "licenses");
+
+    let allLicenses = {};
+
+    function generateKey(days) {
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase() +
+                   Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `MENT-${days}D-${rand}`;
+    }
+
+    function normalizeTenantId(raw = "") {
+      return String(raw)
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, "");
+    }
+
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function getLicenseState(lic, now = Date.now()) {
+      const expTime = lic.expires_at ? new Date(lic.expires_at).getTime() : 0;
+      const isLocked = lic.is_active === false;
+      const isExpired = expTime < now;
+      const daysLeft = Math.ceil((expTime - now) / 86400000);
+      const isExpiring = !isLocked && !isExpired && daysLeft <= 3;
+      return { expTime, isLocked, isExpired, isExpiring, daysLeft };
+    }
+
+    onValue(licensesRef, (snap) => {
+      allLicenses = snap.val() || {};
+      const statusEl = document.getElementById("db-status");
+      statusEl.textContent = "Đã đồng bộ Realtime";
+      statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold";
+      updateStats();
+      renderList();
+    }, (err) => {
+      const statusEl = document.getElementById("db-status");
+      statusEl.textContent = "Lỗi DB: " + err.message;
+      statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold";
+    });
+
+    function updateStats() {
+      const now = Date.now();
+      const values = Object.values(allLicenses);
+      let active = 0, expiring = 0, blocked = 0;
+
+      values.forEach(lic => {
+        const st = getLicenseState(lic, now);
+        if (st.isLocked || st.isExpired) blocked++;
+        else active++;
+        if (st.isExpiring) expiring++;
+      });
+
+      document.getElementById("stat-total").textContent = values.length;
+      document.getElementById("stat-active").textContent = active;
+      document.getElementById("stat-expiring").textContent = expiring;
+      document.getElementById("stat-blocked").textContent = blocked;
+    }
+
+    document.getElementById("create-key-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawTenantId = document.getElementById("lic-tenant-id").value.trim();
+      const clientName = document.getElementById("lic-client").value.trim();
+      const tenantId = normalizeTenantId(rawTenantId || clientName);
+      const days = Math.max(1, Number(document.getElementById("lic-days").value) || 30);
+      const maxDevices = Math.max(1, Number(document.getElementById("lic-max-devices").value) || 1);
+      const note = document.getElementById("lic-note").value.trim();
+      const key = generateKey(days);
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + days * 86400000);
+
+      await set(ref(db, `licenses/${key}`), {
+        tenant_id: tenantId,
+        client_name: clientName,
+        note,
+        duration_days: days,
+        max_devices: maxDevices,
+        is_active: true,
+        created_at: now.toISOString(),
+        expires_at: expiresAt.toISOString(),
+        devices: {}
+      });
+
+      // Tự động tạo nhánh chuẩn tenants/{TENANT_ID}/meta nếu chưa có
+      if (tenantId) {
+        const metaRef = ref(db, `tenants/${tenantId}/meta`);
+        const metaSnap = await get(metaRef);
+        if (!metaSnap.exists()) {
+          await set(metaRef, {
+            tenant_id: tenantId,
+            name: clientName || tenantId,
+            license_key: key,
+            status: "ACTIVE",
+            created_at: now.toISOString()
+          });
+        } else {
+          await update(metaRef, {
+            license_key: key,
+            name: clientName || tenantId,
+            status: "ACTIVE"
+          });
+        }
+      }
+
+      document.getElementById("create-key-form").reset();
+      document.getElementById("lic-days").value = 30;
+      document.getElementById("lic-max-devices").value = 2;
+      alert(`Đã tạo key: ${key}${tenantId ? `\nĐã đồng bộ Mã KH: ${tenantId}` : ""}`);
+    });
+
+    document.getElementById("lic-search").addEventListener("input", renderList);
+    document.getElementById("lic-status-filter").addEventListener("change", renderList);
+
+    function renderList() {
+      const kw = document.getElementById("lic-search").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("lic-status-filter").value;
+      const now = Date.now();
+      const container = document.getElementById("lic-list");
+
+      const entries = Object.entries(allLicenses)
+        .sort((a, b) => new Date(b[1].created_at || 0) - new Date(a[1].created_at || 0))
+        .filter(([key, val]) => {
+          const st = getLicenseState(val, now);
+          if (statusFilter === "ACTIVE" && (st.isLocked || st.isExpired)) return false;
+          if (statusFilter === "EXPIRING" && !st.isExpiring) return false;
+          if (statusFilter === "EXPIRED" && (st.isLocked || !st.isExpired)) return false;
+          if (statusFilter === "LOCKED" && !st.isLocked) return false;
+
+          if (!kw) return true;
+          const devs = Object.values(val.devices || {}).join(" ").toLowerCase();
+          return key.toLowerCase().includes(kw) ||
+                 String(val.tenant_id || "").toLowerCase().includes(kw) ||
+                 String(val.client_name || "").toLowerCase().includes(kw) ||
+                 String(val.note || "").toLowerCase().includes(kw) ||
+                 devs.includes(kw);
+        });
+
+      document.getElementById("lic-count").textContent = entries.length;
+      if (!entries.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 bg-slate-900 rounded-2xl border border-dashed border-slate-800">Không có key nào khớp bộ lọc.</div>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(([key, lic]) => {
+        const st = getLicenseState(lic, now);
+        const devices = lic.devices || {};
+        const devSlots = Object.entries(devices);
+
+        const badge = st.isLocked
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold">Đã khóa</span>`
+          : st.isExpired
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">Hết hạn</span>`
+            : st.isExpiring
+              ? `<span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-bold">Sắp hết (${st.daysLeft} ngày)</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Còn ${st.daysLeft} ngày</span>`;
+
+        const devHtml = devSlots.length
+          ? devSlots.map(([slot, devId]) => `
+              <div class="flex items-center justify-between bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                <span class="font-mono text-[11px] text-slate-300 truncate">${escapeHtml(slot)}: ${escapeHtml(devId)}</span>
+                <button type="button" onclick="window.removeDevice('${escapeHtml(key)}','${escapeHtml(slot)}')" class="text-rose-400 hover:text-rose-300 ml-2" title="Gỡ máy">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>`).join("")
+          : `<p class="text-[11px] text-slate-500 italic">Chưa có máy kích hoạt</p>`;
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <code class="text-sm font-black text-emerald-400 select-all">${escapeHtml(key)}</code>
+                  ${badge}
+                </div>
+                <p class="text-slate-200 font-semibold mt-1">
+                  ${escapeHtml(lic.client_name || "Chưa đặt tên")}
+                  ${lic.tenant_id ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-[10px]">${escapeHtml(lic.tenant_id)}</span>` : ""}
+                </p>
+                ${lic.note ? `<p class="text-[11px] text-slate-400">${escapeHtml(lic.note)}</p>` : ""}
+                <p class="text-[11px] text-slate-400 font-mono mt-0.5">Hết hạn: ${lic.expires_at ? new Date(lic.expires_at).toLocaleDateString("vi-VN") : "--"} • Máy: ${devSlots.length}/${lic.max_devices || 1}</p>
+              </div>
+              <button type="button" onclick="window.copyKey('${escapeHtml(key)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" title="Copy key">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+
+            <div class="space-y-1.5">${devHtml}</div>
+
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+              <button type="button" onclick="window.extendKey('${escapeHtml(key)}', 30)" class="px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 font-bold">+30 ngày</button>
+              <button type="button" onclick="window.extendKeyCustom('${escapeHtml(key)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 font-bold">Gia hạn tùy ý</button>
+              <button type="button" onclick="window.editMaxDevices('${escapeHtml(key)}')" class="px-3 py-1.5 rounded-xl bg-slate-700/50 hover:bg-slate-700 text-slate-200 font-bold">Sửa số máy</button>
+              <button type="button" onclick="window.toggleKey('${escapeHtml(key)}', ${lic.is_active === false})" class="px-3 py-1.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 font-bold">
+                ${lic.is_active === false ? "Mở khóa" : "Khóa key"}
+              </button>
+              <button type="button" onclick="window.deleteKey('${escapeHtml(key)}')" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 font-bold ml-auto">Xóa</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    window.copyKey = (key) => {
+      navigator.clipboard?.writeText(key);
+      alert("Đã copy: " + key);
+    };
+
+    window.extendKey = async (key, days) => {
+      const lic = allLicenses[key];
+      if (!lic) return;
+      const now = Date.now();
+      const base = Math.max(now, lic.expires_at ? new Date(lic.expires_at).getTime() : now);
+      await update(ref(db, `licenses/${key}`), {
+        expires_at: new Date(base + days * 86400000).toISOString(),
+        is_active: true
+      });
+    };
+
+    window.extendKeyCustom = async (key) => {
+      const raw = prompt("Nhập số ngày muốn gia hạn thêm:", "15");
+      if (raw === null) return;
+      const days = Number(raw);
+      if (!Number.isFinite(days) || days <= 0) {
+        alert("Số ngày không hợp lệ!");
+        return;
+      }
+      await window.extendKey(key, Math.floor(days));
+    };
+
+    window.editMaxDevices = async (key) => {
+      const lic = allLicenses[key];
+      if (!lic) return;
+      const current = Number(lic.max_devices || 1);
+      const raw = prompt(`Nhập số máy tối đa cho key ${key}:`, String(current));
+      if (raw === null) return;
+      const maxDevices = Number(raw);
+      if (!Number.isFinite(maxDevices) || maxDevices < 1) {
+        alert("Số máy phải >= 1!");
+        return;
+      }
+      await update(ref(db, `licenses/${key}`), { max_devices: Math.floor(maxDevices) });
+    };
+
+    window.toggleKey = async (key, nextActive) => {
+      const active = Boolean(nextActive);
+      await update(ref(db, `licenses/${key}`), { is_active: active });
+      const lic = allLicenses[key];
+      const tid = normalizeTenantId(lic?.tenant_id || "");
+      if (tid) {
+        const metaRef = ref(db, `tenants/${tid}/meta`);
+        const metaSnap = await get(metaRef);
+        if (metaSnap.exists()) {
+          await update(metaRef, { status: active ? "ACTIVE" : "LOCKED" });
+        }
+      }
+    };
+
+    window.removeDevice = async (key, slot) => {
+      if (!confirm(`Gỡ thiết bị ${slot} khỏi key ${key}?`)) return;
+      await remove(ref(db, `licenses/${key}/devices/${slot}`));
+    };
+
+    window.deleteKey = async (key) => {
+      if (!confirm(`Xóa vĩnh viễn key ${key}?`)) return;
+      await remove(ref(db, `licenses/${key}`));
+    };
+
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+      const rows = [["Key", "TenantId", "Client", "Note", "IsActive", "MaxDevices", "UsedDevices", "CreatedAt", "ExpiresAt"]];
+      Object.entries(allLicenses).forEach(([key, lic]) => {
+        const used = Object.keys(lic.devices || {}).length;
+        rows.push([
+          key,
+          lic.tenant_id || "",
+          lic.client_name || "",
+          lic.note || "",
+          lic.is_active === false ? "false" : "true",
+          lic.max_devices || 1,
+          used,
+          lic.created_at || "",
+          lic.expires_at || ""
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `MotorEnt_Licenses_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
